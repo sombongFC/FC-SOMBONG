@@ -1321,6 +1321,21 @@ function playerStats(){
   for(const [field,override] of [['goals','goals'],['yellow','yellow'],['red','red'],['assists','assists'],['ownGoals','ownGoals']]){
    if(extra[override]!==undefined&&extra[override]!==null&&Number.isInteger(Number(extra[override]))&&Number(extra[override])>=0)p[field]=Number(extra[override]);
   }
+  // Verified published baseline: Koko Lobang had 50 goals on 2026-11-27.
+  // Count subsequent recorded goals once, preferring per-goal details.
+  // Do not rewrite historical matches or manual statistics.
+  if(fcPlayerKey(p.name)==='KOKO LOBANG'){
+   let subsequent=0;
+   for(const m of load()){
+    if(String(m.date||'')<='2026-11-27')continue;
+    for(const side of ['home','away']){
+     const detail=m[side+'GoalDetails'],legacy=m[side+'Scorers']||[];
+     const names=Array.isArray(detail)&&detail.length?detail.filter(g=>g&&!g.ownGoal).map(g=>g.scorer):legacy;
+     subsequent+=names.filter(n=>fcPlayerKey(fcCanonicalPlayer(n))==='KOKO LOBANG').length;
+    }
+   }
+   p.goals=50+subsequent;
+  }
   return {...p,teams:[...p.teams].join(', '),goalPerMatch:p.appearances?(p.goals/p.appearances).toFixed(2):'0.00'};
  }).sort((a,b)=>b.goals-a.goals||b.appearances-a.appearances||a.name.localeCompare(b.name));
 }
