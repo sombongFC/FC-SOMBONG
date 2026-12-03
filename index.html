@@ -862,7 +862,7 @@ function activeMatches(matches){const allowed=new Set(activeTeams()); return mat
 // FC SOMBONG: pemain nonaktif tidak muncul di roster/input, sejarah tetap utuh.
 const FC_RETIRED_DEFAULT = ['DENIS','GADING','JANGE','STEPHEN','AFDAL','JOVAN','OWN GOAL','STEFAN','YOVI','YUDI','HANSEN','HENDRY','KENZ','KEVEN','MACEL','WAHYU'];
 function fcPlayerKey(n){return String(n||'').trim().replace(/\s+/g,' ').toLocaleUpperCase('id-ID')}
-function fcCanonicalPlayer(n){const v=normalizeName(n);return ['AGUS','KO AGUS'].includes(fcPlayerKey(v))?'KO AGUS':v}
+function fcCanonicalPlayer(n){const v=normalizeName(n),k=fcPlayerKey(v);if(['KOKO','KOKO LOBANG'].includes(k))return 'Koko Lobang';return ['AGUS','KO AGUS'].includes(k)?'KO AGUS':v}
 function fcRetiredPlayers(){let x;try{x=JSON.parse(localStorage.getItem('retired_players_v1')||'null')}catch(e){}return new Set((Array.isArray(x)?x:FC_RETIRED_DEFAULT).map(fcPlayerKey))}
 function fcIsRetired(n){return fcRetiredPlayers().has(fcPlayerKey(n))}
 function fcActiveName(n){return fcPlayerKey(n)!=='SAMMY' && !fcIsRetired(n)}
