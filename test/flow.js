@@ -19,14 +19,15 @@ const expectFail = async (p, msg) => { try { await p; throw new Error('harusnya 
   // pinjam Otong ke Team A di susunan
   const lu = S.players.filter((p) => p.status === 'aktif').map((p) => ({ player_id: p.id, team: p.name === 'Otong' ? 'Team A' : p.home_team }));
   await call('PUT', '/api/matchdays/1/lineup', { lineup: lu });
-  await call('POST', '/api/matchdays/1/start');
+  await call('POST', '/api/matchdays/1/start', { home: 'Team A', away: 'Team B' });
   S = await call('GET', '/api/state');
-  const M = S.matchdays[0].matches; console.log('match:', M.map((m) => m.no + ':' + m.home + '-' + m.away).join(' '));
+  let M = S.matchdays[0].matches; console.log('match:', M.map((m) => m.no + ':' + m.home + '-' + m.away).join(' '));
   const ev = (no, type, team, p, a, loan) => call('POST', `/api/matches/${M[no - 1].id}/events`, { type, team, player_id: id(p), assist_id: a ? id(a) : null, loan });
   // M1 A-B 2-1 (Alin assist Alung, Otong pinjam, OG Bije-> no; Manted)
   await ev(1, 'goal', 'Team A', 'Alin', 'Alung'); await ev(1, 'goal', 'Team A', 'Otong'); await ev(1, 'goal', 'Team B', 'Manted', 'Bije'); await ev(1, 'card', 'Team B', 'Bije');
   await expectFail(call('POST', `/api/matches/${M[0].id}/events`, { type: 'goal', team: 'Team C', player_id: id('Toni') }), 'tim tidak main');
   await call('POST', `/api/matches/${M[0].id}/finish`, {});
+  S = await call('GET', '/api/state'); M = S.matchdays[0].matches; console.log('jadwal:', M.map((m) => m.no + ':' + m.home + '-' + m.away).join(' '));
   // M2 C-A 1-1 -> wajib penalti
   await ev(2, 'goal', 'Team C', 'Toni'); await ev(2, 'og', 'Team C', 'Tomo');
   await expectFail(call('POST', `/api/matches/${M[1].id}/finish`, {}), 'seri tanpa penalti');

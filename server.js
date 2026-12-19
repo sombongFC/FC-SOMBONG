@@ -3,7 +3,7 @@
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
-const { buildState, MATCH_ORDER, TEAMS, score } = require('./lib/logic');
+const { buildState, TEAMS, score, scheduleAfterFirst } = require('./lib/logic');
 const { supabaseStore, memoryStore } = require('./lib/store');
 
 const PORT = process.env.PORT || 3000;
@@ -271,7 +271,9 @@ app.post('/api/matchdays/:id/start', need('admin'), wrap(async (req, res) => {
   if (d.status === 'selesai') throw fail(400, 'Matchday sudah selesai.');
   await ensureLineup(d.id);
   if (!(await store.all('matches', { matchday_id: d.id })).length) {
-    await store.insert('matches', MATCH_ORDER.map(([home, away], i) => ({ matchday_id: d.id, no: i + 1, home, away, status: 'belum' })));
+    const { home, away } = req.body || {};
+    if (!TEAMS.includes(home) || !TEAMS.includes(away) || home === away) throw fail(400, 'Pilih dua tim untuk Match 1.');
+    await store.insert('matches', { matchday_id: d.id, no: 1, home, away, status: 'belum' });
   }
   await store.update('matchdays', { id: d.id }, { status: 'live' });
   dirty(); res.json({ ok: true });
@@ -279,7 +281,7 @@ app.post('/api/matchdays/:id/start', need('admin'), wrap(async (req, res) => {
 app.post('/api/matchdays/:id/finish', need('admin'), wrap(async (req, res) => {
   const d = await getMatchday(req.params.id);
   const ms = await store.all('matches', { matchday_id: d.id });
-  if (!ms.length || ms.some((m) => m.status !== 'selesai')) throw fail(400, 'Semua match harus selesai dulu.');
+  if (ms.length < 6 || ms.some((m) => m.status !== 'selesai')) throw fail(400, 'Semua 6 match harus selesai dulu.');
   await store.update('matchdays', { id: d.id }, { status: 'selesai' });
   dirty(); res.json({ ok: true });
 }));
@@ -334,6 +336,17 @@ app.post('/api/matches/:id/finish', need('admin'), wrap(async (req, res) => {
     pen = req.body.pen_winner;
   }
   await store.update('matches', { id: m.id }, { status: 'selesai', pen_winner: pen });
+  if (m.no === 1) {
+    // Jadwal Match 2-6 mengikuti pemenang Match 1 (dibuat ulang selama match itu belum ada kejadian)
+    const winner = s.h > s.a ? m.home : s.a > s.h ? m.away : pen;
+    const later = (await store.all('matches', { matchday_id: m.matchday_id })).filter((x) => x.no > 1);
+    const evs = await store.all('events');
+    const used = later.filter((x) => x.status !== 'belum' || evs.some((e) => e.match_id === x.id));
+    if (!used.length) {
+      for (const x of later) await store.remove('matches', { id: x.id });
+      await store.insert('matches', scheduleAfterFirst(m, winner).map(([home, away], i) => ({ matchday_id: m.matchday_id, no: i + 2, home, away, status: 'belum' })));
+    }
+  }
   dirty(); res.json({ ok: true });
 }));
 app.post('/api/matches/:id/reopen', need('admin'), wrap(async (req, res) => {

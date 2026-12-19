@@ -158,12 +158,21 @@ ${canEdit ? `<div class="grid2"><button class="btn" data-act="luReset" data-id="
     const d = mdById(id); if (!d) return notFound();
     if (!isAdmin()) return loginNeeded();
     if (d.status === 'selesai' && !isSuper()) return `<h1>Matchday selesai</h1><div class="sub">Koreksi hanya oleh superadmin lewat halaman detail match.</div><a class="btn" href="#/md/${d.id}">Lihat hasil</a>`;
-    if (!d.matches.length) return `<h1>Mode Matchday</h1><div class="sub">${esc(fmtDate(d.date, true))}. Pastikan susunan tim sudah benar, lalu mulai.</div>
-<a class="btn" href="#/md/${d.id}/tim">Cek susunan tim</a><button class="btn primary" data-act="mdStart" data-id="${d.id}">Mulai matchday (buat 6 match)</button>`;
+    if (!d.matches.length) {
+      const pick = UI.firstPair || ['Team A', 'Team B'];
+      const pairs = [['Team A', 'Team B'], ['Team A', 'Team C'], ['Team B', 'Team C']];
+      return `<h1>Mode Matchday</h1><div class="sub">${esc(fmtDate(d.date, true))}. Pilih dua tim untuk Match 1, atau acak.</div>
+<a class="btn" href="#/md/${d.id}/tim">Cek susunan tim</a>
+<div class="card"><h2>Match 1</h2><div class="grid3">${pairs.map((p) => `<button class="btn sm ${p.join() === [...pick].sort().join() ? 'on' : ''}" data-act="fpPick" data-v="${p.join('|')}">${short(p[0])} vs ${short(p[1])}</button>`).join('')}</div>
+<button class="btn sm dash" data-act="fpRandom">Acak tim</button>
+<div class="mhead" style="margin-top:4px"><b class="d" style="font-size:20px">${esc(pick[0])}</b><span class="score" style="font-size:28px">vs</span><b class="d r" style="font-size:20px">${esc(pick[1])}</b></div>
+<div class="sub">Pemenang Match 1 lanjut melawan tim ketiga di Match 2. Match 3–6 menyusul otomatis sampai tiap pasangan bertemu 2 kali.</div></div>
+<button class="btn primary" data-act="mdStart" data-id="${d.id}">Mulai Match 1</button>`;
+    }
     const L = UI.live[d.id] = UI.live[d.id] || { match: null, mode: 'scorer', pending: null, side: null };
     const cur = d.matches.find((m) => m.id === L.match) || d.matches.find((m) => m.status !== 'selesai') || d.matches[d.matches.length - 1];
     L.match = cur.id;
-    const tabs = `<div class="scroller">${d.matches.map((m) => `<button class="btn sm ${m.id === cur.id ? 'on' : ''}" data-act="lvMatch" data-id="${d.id}" data-v="${m.id}">M${m.no} ${m.status === 'selesai' ? '✓' : m.status === 'live' ? '•' : ''}</button>`).join('')}</div>`;
+    const tabs = `<div class="scroller">${d.matches.map((m) => `<button class="btn sm ${m.id === cur.id ? 'on' : ''}" data-act="lvMatch" data-id="${d.id}" data-v="${m.id}">M${m.no} ${short(m.home)}-${short(m.away)} ${m.status === 'selesai' ? '✓' : m.status === 'live' ? '•' : ''}</button>`).join('')}${d.matches.length === 1 ? '<span class="sub" style="align-self:center;flex:none">M2–M6 muncul setelah Match 1 selesai</span>' : ''}</div>`;
     const head = `<div class="card"><div class="row"><span class="colh" style="color:var(--red)">${cur.status === 'selesai' ? 'SELESAI' : 'LIVE'} · MATCH ${cur.no} DARI 6</span><a class="btn sm" href="#/md/${d.id}/tim">Ubah susunan</a></div>
 <div class="mhead"><b class="d" style="font-size:20px">${esc(cur.home)}</b><span class="score" style="font-size:48px">${cur.h}–${cur.a}</span><b class="d r" style="font-size:20px">${esc(cur.away)}</b></div>${cur.pen_winner ? `<div class="sub" style="text-align:center">Menang adu penalti: ${esc(cur.pen_winner)}</div>` : ''}</div>`;
     const log = `<div class="card"><h2>Catatan match</h2>${cur.events.length ? cur.events.map((e) => `<div class="row" style="font-size:14px"><span>${e.type === 'goal' ? 'Gol' : e.type === 'og' ? 'Own goal' : 'Kartu kuning'}: <b>${esc(e.player)}</b>${e.assist ? ', assist ' + esc(e.assist) : ''} <span class="sub">(${esc(e.team)}${e.loan ? ', pinjam' : ''})</span></span></div>`).join('') : '<div class="sub">Belum ada kejadian. Ketuk nama pemain saat gol terjadi.</div>'}</div>`;
@@ -202,7 +211,7 @@ ${canEdit ? `<div class="grid2"><button class="btn" data-act="luReset" data-id="
       body = `<div class="card"><h2 class="d" style="font-size:22px">Skor seri. Siapa menang adu penalti?</h2><div class="sub">Wajib dipilih sebelum menyimpan. Menang penalti 2 poin, kalah penalti 1 poin.</div>
 <div class="grid2">${[cur.home, cur.away].map((t) => `<button class="btn dark" data-act="lvPen" data-id="${cur.id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><button class="btn" data-act="lvMode" data-v="scorer">Kembali</button></div>`;
     }
-    const allDone = d.matches.every((m) => m.status === 'selesai');
+    const allDone = d.matches.length === 6 && d.matches.every((m) => m.status === 'selesai');
     const foot = done ? '' : `<div class="grid2"><button class="btn" data-act="lvUndo" data-id="${cur.id}" ${cur.events.length ? '' : 'disabled'}>Batalkan terakhir</button><button class="btn primary" data-act="lvFinish" data-id="${cur.id}">Selesai &amp; simpan</button></div>`;
     const close = allDone && d.status !== 'selesai' ? `<div class="card red"><b>Semua 6 match selesai.</b><div class="sub">Tutup matchday untuk menetapkan juara dan membuat rekap. Setelah ditutup, koreksi hanya oleh superadmin.</div><button class="btn" data-act="mdFinish" data-id="${d.id}">Tutup matchday</button></div>` : '';
     return `${tabs}${head}${body}${foot}${log}${close}`;
@@ -408,7 +417,9 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
       await api('PUT', `/api/matchdays/${el.dataset.id}/lineup`, { lineup: Object.entries(dr).map(([pid, team]) => ({ player_id: Number(pid), team })) });
       delete UI.lineupDraft[el.dataset.id];
     }, 'Susunan tim tersimpan.'),
-    mdStart: (el) => act(() => api('POST', `/api/matchdays/${el.dataset.id}/start`), 'Matchday dimulai.'),
+    mdStart: (el) => { const p = UI.firstPair || ['Team A', 'Team B']; act(() => api('POST', `/api/matchdays/${el.dataset.id}/start`, { home: p[0], away: p[1] }), 'Match 1 dimulai: ' + p[0] + ' vs ' + p[1] + '.'); },
+    fpPick: (el) => { UI.firstPair = el.dataset.v.split('|'); render(); },
+    fpRandom: () => { const t = TEAMS.slice().sort(() => Math.random() - 0.5); UI.firstPair = [t[0], t[1]]; render(); },
     mdFinish: (el) => act(() => api('POST', `/api/matchdays/${el.dataset.id}/finish`), 'Matchday ditutup. Rekap siap dibagikan.').then(() => { location.hash = '#/md/' + el.dataset.id; }),
     lvMatch: (el) => { const L = UI.live[el.dataset.id]; L.match = Number(el.dataset.v); L.mode = 'scorer'; render(); },
     lvMode: (el) => { const L = curLive(); L.mode = el.dataset.v; L.pending = null; render(); },
