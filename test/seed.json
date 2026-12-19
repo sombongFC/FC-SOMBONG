@@ -1,0 +1,1148 @@
+{
+"players": [
+{
+"id": 1,
+"name": "Alin",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 2,
+"name": "Manted",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 3,
+"name": "Mulyadi",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 4,
+"name": "Koko Lobang",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 5,
+"name": "Otong",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 6,
+"name": "William",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 7,
+"name": "Alung",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 8,
+"name": "Bije",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 9,
+"name": "Harianto",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 10,
+"name": "Toni",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 11,
+"name": "Bong Tek Miau",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 12,
+"name": "Septian",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 13,
+"name": "Ko Ayung",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 14,
+"name": "Samuel",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 15,
+"name": "Eko",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 16,
+"name": "Pdt Rio Carlos",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 17,
+"name": "CanPin (CP)",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 18,
+"name": "Haris",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 19,
+"name": "Krisjon",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 20,
+"name": "SeptianBe",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 21,
+"name": "Jason",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 22,
+"name": "Ko Dharma",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 23,
+"name": "Paul Sanga",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 24,
+"name": "Jesen",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 25,
+"name": "Mings",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 26,
+"name": "Robby",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 27,
+"name": "Hary",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 28,
+"name": "Valdo",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 29,
+"name": "Akew",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 30,
+"name": "Manto",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 31,
+"name": "Papa Ron",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 32,
+"name": "Lapchiong",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 33,
+"name": "Marcel",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 34,
+"name": "Telly",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 35,
+"name": "Tomo",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 36,
+"name": "Buddi",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 37,
+"name": "DeniFG",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team A"
+},
+{
+"id": 38,
+"name": "Jovi",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 39,
+"name": "Ko Agus",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 40,
+"name": "Martin",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 41,
+"name": "Tandela",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 42,
+"name": "Trafford",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 43,
+"name": "Alfin GK",
+"status": "aktif",
+"position": "kiper",
+"home_team": "Team A"
+},
+{
+"id": 44,
+"name": "Ali GK",
+"status": "aktif",
+"position": "kiper",
+"home_team": "Team C"
+},
+{
+"id": 45,
+"name": "Jack",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team C"
+},
+{
+"id": 46,
+"name": "Pdt Sammy",
+"status": "aktif",
+"position": "pemain",
+"home_team": "Team B"
+},
+{
+"id": 47,
+"name": "Wahyu GK",
+"status": "aktif",
+"position": "kiper",
+"home_team": "Team B"
+},
+{
+"id": 48,
+"name": "Denis",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 49,
+"name": "Gading",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 50,
+"name": "Jange",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 51,
+"name": "Stephen",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 52,
+"name": "Afdal",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 53,
+"name": "Jovan",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 54,
+"name": "Yudi",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 55,
+"name": "Hansen",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 56,
+"name": "Hendry",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 57,
+"name": "Kenz",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+},
+{
+"id": 58,
+"name": "Keven",
+"status": "pensiun",
+"position": "pemain",
+"home_team": null
+}
+],
+"totals": [
+{
+"season": 2026,
+"player_id": 1,
+"goals": 74,
+"assists": 11,
+"yellows": 2,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 2,
+"goals": 62,
+"assists": 3,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 3,
+"goals": 54,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 4,
+"goals": 53,
+"assists": 5,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 5,
+"goals": 39,
+"assists": 14,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 6,
+"goals": 37,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 7,
+"goals": 36,
+"assists": 14,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 8,
+"goals": 30,
+"assists": 4,
+"yellows": 2,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 9,
+"goals": 30,
+"assists": 8,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 10,
+"goals": 30,
+"assists": 9,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 11,
+"goals": 28,
+"assists": 9,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 12,
+"goals": 28,
+"assists": 2,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 13,
+"goals": 25,
+"assists": 6,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 14,
+"goals": 25,
+"assists": 3,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 15,
+"goals": 16,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 16,
+"goals": 16,
+"assists": 10,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 17,
+"goals": 15,
+"assists": 8,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 18,
+"goals": 14,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 19,
+"goals": 14,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 20,
+"goals": 14,
+"assists": 0,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 21,
+"goals": 12,
+"assists": 3,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 22,
+"goals": 10,
+"assists": 1,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 23,
+"goals": 9,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 24,
+"goals": 7,
+"assists": 1,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 25,
+"goals": 6,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 26,
+"goals": 6,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 27,
+"goals": 5,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 28,
+"goals": 5,
+"assists": 1,
+"yellows": 1,
+"own_goals": 1
+},
+{
+"season": 2026,
+"player_id": 29,
+"goals": 4,
+"assists": 3,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 30,
+"goals": 4,
+"assists": 2,
+"yellows": 4,
+"own_goals": 3
+},
+{
+"season": 2026,
+"player_id": 31,
+"goals": 4,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 32,
+"goals": 3,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 33,
+"goals": 3,
+"assists": 1,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 34,
+"goals": 2,
+"assists": 2,
+"yellows": 1,
+"own_goals": 1
+},
+{
+"season": 2026,
+"player_id": 35,
+"goals": 2,
+"assists": 0,
+"yellows": 0,
+"own_goals": 1
+},
+{
+"season": 2026,
+"player_id": 36,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 37,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 38,
+"goals": 3,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 39,
+"goals": 7,
+"assists": 2,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 40,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 41,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 42,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 43,
+"goals": 0,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 44,
+"goals": 0,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 45,
+"goals": 0,
+"assists": 0,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 46,
+"goals": 0,
+"assists": 0,
+"yellows": 1,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 47,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 48,
+"goals": 7,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 49,
+"goals": 5,
+"assists": 1,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 50,
+"goals": 3,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 51,
+"goals": 5,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 52,
+"goals": 2,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 53,
+"goals": 2,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 54,
+"goals": 2,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 55,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 56,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 57,
+"goals": 1,
+"assists": 1,
+"yellows": 0,
+"own_goals": 0
+},
+{
+"season": 2026,
+"player_id": 58,
+"goals": 1,
+"assists": 0,
+"yellows": 0,
+"own_goals": 0
+}
+],
+"teamHistory": [
+{
+"id": 1,
+"player_id": 1,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 2,
+"player_id": 2,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 3,
+"player_id": 4,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 4,
+"player_id": 5,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 5,
+"player_id": 6,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 6,
+"player_id": 7,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 7,
+"player_id": 8,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 8,
+"player_id": 9,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 9,
+"player_id": 10,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 10,
+"player_id": 11,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 11,
+"player_id": 12,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 12,
+"player_id": 13,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 13,
+"player_id": 14,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 14,
+"player_id": 15,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 15,
+"player_id": 16,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 16,
+"player_id": 17,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 17,
+"player_id": 18,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 18,
+"player_id": 19,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 19,
+"player_id": 20,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 20,
+"player_id": 21,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 21,
+"player_id": 22,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 22,
+"player_id": 24,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 23,
+"player_id": 25,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 24,
+"player_id": 27,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 25,
+"player_id": 28,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 26,
+"player_id": 29,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 27,
+"player_id": 30,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 28,
+"player_id": 31,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 29,
+"player_id": 32,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 30,
+"player_id": 33,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 31,
+"player_id": 34,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 32,
+"player_id": 35,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 33,
+"player_id": 36,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 34,
+"player_id": 37,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 35,
+"player_id": 38,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 36,
+"player_id": 39,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 37,
+"player_id": 41,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 38,
+"player_id": 42,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 39,
+"player_id": 43,
+"team": "Team A",
+"from_date": "2027-01-01"
+},
+{
+"id": 40,
+"player_id": 44,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 41,
+"player_id": 45,
+"team": "Team C",
+"from_date": "2027-01-01"
+},
+{
+"id": 42,
+"player_id": 46,
+"team": "Team B",
+"from_date": "2027-01-01"
+},
+{
+"id": 43,
+"player_id": 47,
+"team": "Team B",
+"from_date": "2027-01-01"
+}
+],
+"matchdays": [
+{
+"id": 1,
+"season": 2027,
+"date": "2027-01-07",
+"status": "terjadwal",
+"time_text": null,
+"venue": null,
+"postponed_from": null,
+"postpone_reason": null
+}
+]
+}

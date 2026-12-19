@@ -1,16 +1,16 @@
 {
-  "name": "fc-sombong-league-mobile-app",
-  "version": "1.0.0",
-  "description": "Mobile-first community football league website for FC Sombong.",
+  "name": "fc-sombong-league",
+  "version": "2027.1.0",
+  "description": "FC Sombong League - Musim 2027",
   "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "STORE=memory SEED=./test/seed.json SETUP_TOKEN=dev node server.js"
   },
   "dependencies": {
-    "express": "^4.18.3",
+    "express": "^4.21.2",
     "@supabase/supabase-js": "^2.45.0"
   },
-  "engines": {
-    "node": ">=18"
-  }
+  "engines": { "node": ">=18" }
 }

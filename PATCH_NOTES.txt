@@ -1,1 +1,0 @@
-v2.14: Klasemen Bulanan + export/copy WA mengikuti mode Mingguan/Bulanan/Tahunan.
