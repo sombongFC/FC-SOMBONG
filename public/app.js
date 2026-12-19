@@ -173,7 +173,16 @@ ${canEdit ? `<div class="grid2"><button class="btn" data-act="luReset" data-id="
     const cur = d.matches.find((m) => m.id === L.match) || d.matches.find((m) => m.status !== 'selesai') || d.matches[d.matches.length - 1];
     L.match = cur.id;
     const tabs = `<div class="scroller">${d.matches.map((m) => `<button class="btn sm ${m.id === cur.id ? 'on' : ''}" data-act="lvMatch" data-id="${d.id}" data-v="${m.id}">M${m.no} ${short(m.home)}-${short(m.away)} ${m.status === 'selesai' ? '✓' : m.status === 'live' ? '•' : ''}</button>`).join('')}${d.matches.length === 1 ? '<span class="sub" style="align-self:center;flex:none">M2–M6 muncul setelah Match 1 selesai</span>' : ''}</div>`;
-    const head = `<div class="card"><div class="row"><span class="colh" style="color:var(--red)">${cur.status === 'selesai' ? 'SELESAI' : 'LIVE'} · MATCH ${cur.no} DARI 6</span><a class="btn sm" href="#/md/${d.id}/tim">Ubah susunan</a></div>
+    const canSwap = cur.no === 1 && !cur.events.length && cur.status !== 'selesai';
+    if (canSwap && UI.swapFirst === d.id) {
+      const pick = UI.firstPair || [cur.home, cur.away];
+      const pairs = [['Team A', 'Team B'], ['Team A', 'Team C'], ['Team B', 'Team C']];
+      return `<h1>Ganti tim Match 1</h1><div class="card"><div class="grid3">${pairs.map((p) => `<button class="btn sm ${p.join() === [...pick].sort().join() ? 'on' : ''}" data-act="fpPick" data-v="${p.join('|')}">${short(p[0])} vs ${short(p[1])}</button>`).join('')}</div>
+<button class="btn sm dash" data-act="fpRandom">Acak tim</button>
+<div class="mhead"><b class="d" style="font-size:20px">${esc(pick[0])}</b><span class="score" style="font-size:28px">vs</span><b class="d r" style="font-size:20px">${esc(pick[1])}</b></div></div>
+<div class="grid2"><button class="btn" data-act="swapCancel">Batal</button><button class="btn primary" data-act="swapSave" data-id="${cur.id}">Simpan Match 1</button></div>`;
+    }
+    const head = `${canSwap ? `<button class="btn sm dash" data-act="swapOpen" data-id="${d.id}">Ganti tim Match 1 / acak</button>` : ''}<div class="card"><div class="row"><span class="colh" style="color:var(--red)">${cur.status === 'selesai' ? 'SELESAI' : 'LIVE'} · MATCH ${cur.no} DARI 6</span><a class="btn sm" href="#/md/${d.id}/tim">Ubah susunan</a></div>
 <div class="mhead"><b class="d" style="font-size:20px">${esc(cur.home)}</b><span class="score" style="font-size:48px">${cur.h}–${cur.a}</span><b class="d r" style="font-size:20px">${esc(cur.away)}</b></div>${cur.pen_winner ? `<div class="sub" style="text-align:center">Menang adu penalti: ${esc(cur.pen_winner)}</div>` : ''}</div>`;
     const log = `<div class="card"><h2>Catatan match</h2>${cur.events.length ? cur.events.map((e) => `<div class="row" style="font-size:14px"><span>${e.type === 'goal' ? 'Gol' : e.type === 'og' ? 'Own goal' : 'Kartu kuning'}: <b>${esc(e.player)}</b>${e.assist ? ', assist ' + esc(e.assist) : ''} <span class="sub">(${esc(e.team)}${e.loan ? ', pinjam' : ''})</span></span></div>`).join('') : '<div class="sub">Belum ada kejadian. Ketuk nama pemain saat gol terjadi.</div>'}</div>`;
     let body = '';
@@ -262,15 +271,17 @@ ${S.leaders[t[0]].length ? `<button class="btn primary" data-act="exLeader" data
   pages.pemain = () => {
     const cols = [['goals', 'Gol'], ['assists', 'Assist'], ['ownGoals', 'OG'], ['yellows', 'YC']];
     const key = UI.pemSort || 'goals';
-    const list = S.players.filter((p) => p.status === 'aktif' || UI.showRetired).map((p) => Object.assign({ p }, S.profiles[p.id] || {}));
-    list.sort((a, b) => (key === 'name' ? a.p.name.localeCompare(b.p.name) : (b[key] || 0) - (a[key] || 0) || (b.goals || 0) - (a.goals || 0) || a.p.name.localeCompare(b.p.name)));
-    const nAktif = S.players.filter((p) => p.status === 'aktif').length, nPensiun = S.players.length - nAktif;
+    const sortRows = (list) => list.map((p) => Object.assign({ p }, S.profiles[p.id] || {}))
+      .sort((a, b) => (key === 'name' ? a.p.name.localeCompare(b.p.name) : (b[key] || 0) - (a[key] || 0) || (b.goals || 0) - (a.goals || 0) || a.p.name.localeCompare(b.p.name)));
+    const aktif = S.players.filter((p) => p.status === 'aktif'), pensiun = S.players.filter((p) => p.status !== 'aktif');
     const th = (k, label, full) => `<th style="padding:0"><button data-act="pemSort" data-v="${k}" aria-pressed="${key === k}" aria-label="Urutkan berdasarkan ${full}" style="min-height:44px;width:100%;border:0;background:${key === k ? 'var(--ink)' : 'transparent'};color:${key === k ? '#fff' : 'var(--mute2)'};border-radius:10px;font-size:12px;font-weight:800;text-align:${k === 'name' ? 'left' : 'center'};padding:0 8px">${label}${key === k ? (k === 'name' ? ' ↑' : ' ↓') : ''}</button></th>`;
-    const rows = list.map((r, i) => `<tr><td style="color:var(--mute2);font-weight:700;width:28px">${i + 1}</td><td><a href="#/p/${r.p.id}" style="text-decoration:none;font-weight:600">${esc(r.p.name)}</a>${r.p.position === 'kiper' ? ' <span class="tag grey">GK</span>' : ''}${r.p.status === 'pensiun' ? ' <span class="tag grey">Pensiun</span>' : ''}<div class="sub" style="font-size:12px">${esc(r.p.home_team || '')}</div></td>${cols.map(([k]) => `<td style="text-align:center;${key === k ? 'font-weight:800;color:var(--ink)' : 'color:var(--ink2)'}">${r[k] || 0}</td>`).join('')}</tr>`).join('');
-    return `<h1>Pemain</h1><div class="sub">${nAktif} aktif${UI.showRetired ? ' · ' + nPensiun + ' pensiun ditampilkan' : ''}. Angka = Musim ${S.season}. Ketuk judul kolom untuk mengurutkan.</div>
-<button class="btn sm ${UI.showRetired ? 'on' : ''}" data-act="pemRetired" aria-pressed="${!!UI.showRetired}">${UI.showRetired ? 'Sembunyikan pemain pensiun' : 'Tampilkan pemain pensiun (' + nPensiun + ')'}</button>
-<div class="card" style="padding:8px 10px"><table class="table"><thead><tr><th style="width:28px"></th>${th('name', 'Nama', 'nama')}${cols.map(([k, l]) => th(k, l, { goals: 'gol', assists: 'assist', ownGoals: 'own goal', yellows: 'kartu kuning' }[k])).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-<div class="sub">Gol · Assist · OG = own goal · YC = kartu kuning</div>`;
+    const head = `<thead><tr><th style="width:28px"></th>${th('name', 'Nama', 'nama')}${cols.map(([k, l]) => th(k, l, { goals: 'gol', assists: 'assist', ownGoals: 'own goal', yellows: 'kartu kuning' }[k])).join('')}</tr></thead>`;
+    const body = (list) => sortRows(list).map((r, i) => `<tr><td style="color:var(--mute2);font-weight:700;width:28px">${i + 1}</td><td><a href="#/p/${r.p.id}" style="text-decoration:none;font-weight:600">${esc(r.p.name)}</a>${r.p.position === 'kiper' ? ' <span class="tag grey">GK</span>' : ''}<div class="sub" style="font-size:12px">${esc(r.p.home_team || '')}</div></td>${cols.map(([k]) => `<td style="text-align:center;${key === k ? 'font-weight:800;color:var(--ink)' : 'color:var(--ink2)'}">${r[k] || 0}</td>`).join('')}</tr>`).join('');
+    return `<h1>Pemain</h1><div class="sub">${aktif.length} pemain aktif. Angka = Musim ${S.season}. Ketuk judul kolom untuk mengurutkan.</div>
+<div class="card" style="padding:8px 10px"><table class="table">${head}<tbody>${body(aktif)}</tbody></table></div>
+<div class="sub">Gol · Assist · OG = own goal · YC = kartu kuning</div>
+<button class="btn sm ${UI.showRetired ? 'on' : ''}" data-act="pemRetired" aria-pressed="${!!UI.showRetired}">${UI.showRetired ? 'Sembunyikan pemain pensiun' : 'Tampilkan pemain pensiun (' + pensiun.length + ')'}</button>
+${UI.showRetired ? `<div class="card" style="padding:8px 10px"><h2 style="padding:6px 4px 0">Pensiun</h2><table class="table">${head}<tbody>${body(pensiun)}</tbody></table></div>` : ''}`;
   };
 
   pages.profil = (id) => {
@@ -418,6 +429,9 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
       delete UI.lineupDraft[el.dataset.id];
     }, 'Susunan tim tersimpan.'),
     mdStart: (el) => { const p = UI.firstPair || ['Team A', 'Team B']; act(() => api('POST', `/api/matchdays/${el.dataset.id}/start`, { home: p[0], away: p[1] }), 'Match 1 dimulai: ' + p[0] + ' vs ' + p[1] + '.'); },
+    swapOpen: (el) => { UI.swapFirst = Number(el.dataset.id); UI.firstPair = null; render(); },
+    swapCancel: () => { UI.swapFirst = null; render(); },
+    swapSave: (el) => { const p = UI.firstPair; if (!p) { UI.swapFirst = null; render(); return; } act(async () => { await api('POST', `/api/matches/${el.dataset.id}/teams`, { home: p[0], away: p[1] }); UI.swapFirst = null; }, 'Match 1: ' + p[0] + ' vs ' + p[1] + '.'); },
     fpPick: (el) => { UI.firstPair = el.dataset.v.split('|'); render(); },
     fpRandom: () => { const t = TEAMS.slice().sort(() => Math.random() - 0.5); UI.firstPair = [t[0], t[1]]; render(); },
     mdFinish: (el) => act(() => api('POST', `/api/matchdays/${el.dataset.id}/finish`), 'Matchday ditutup. Rekap siap dibagikan.').then(() => { location.hash = '#/md/' + el.dataset.id; }),

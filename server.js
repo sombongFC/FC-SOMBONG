@@ -349,6 +349,19 @@ app.post('/api/matches/:id/finish', need('admin'), wrap(async (req, res) => {
   }
   dirty(); res.json({ ok: true });
 }));
+app.post('/api/matches/:id/teams', need('admin'), wrap(async (req, res) => {
+  const { m } = await matchContext(req.params.id, req.user);
+  const { home, away } = req.body || {};
+  if (m.no !== 1) throw fail(400, 'Hanya tim Match 1 yang bisa dipilih.');
+  if ((await store.all('events', { match_id: m.id })).length || m.status === 'selesai') throw fail(400, 'Match 1 sudah ada kejadian. Batalkan dulu kejadiannya.');
+  if (!TEAMS.includes(home) || !TEAMS.includes(away) || home === away) throw fail(400, 'Pilih dua tim berbeda.');
+  for (const x of (await store.all('matches', { matchday_id: m.matchday_id })).filter((x) => x.no > 1)) {
+    if (x.status !== 'belum' || (await store.all('events', { match_id: x.id })).length) throw fail(400, 'Match lain sudah berjalan.');
+    await store.remove('matches', { id: x.id });
+  }
+  await store.update('matches', { id: m.id }, { home, away, status: 'belum' });
+  dirty(); res.json({ ok: true });
+}));
 app.post('/api/matches/:id/reopen', need('admin'), wrap(async (req, res) => {
   const { m } = await matchContext(req.params.id, req.user);
   await store.update('matches', { id: m.id }, { status: 'live', pen_winner: null });
