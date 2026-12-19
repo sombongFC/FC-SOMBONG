@@ -120,6 +120,13 @@ function assertAdminCanEdit(user, md) {
   if (md.status === 'selesai' && user.r !== 'superadmin') throw fail(403, 'Matchday sudah ditutup. Koreksi hanya oleh superadmin.');
 }
 
+// Matchday tanpa susunan tersimpan: isi dulu dengan tim tetap semua pemain aktif
+async function ensureLineup(mdId) {
+  if ((await store.all('lineups', { matchday_id: mdId })).length) return;
+  const rows = (await store.all('players')).filter((p) => p.status === 'aktif' && p.home_team).map((p) => ({ matchday_id: mdId, player_id: p.id, team: p.home_team }));
+  if (rows.length) await store.insert('lineups', rows);
+}
+
 // ---------- API publik ----------
 app.get('/api/state', wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -262,6 +269,7 @@ app.put('/api/matchdays/:id/lineup', need('admin'), wrap(async (req, res) => {
 app.post('/api/matchdays/:id/start', need('admin'), wrap(async (req, res) => {
   const d = await getMatchday(req.params.id);
   if (d.status === 'selesai') throw fail(400, 'Matchday sudah selesai.');
+  await ensureLineup(d.id);
   if (!(await store.all('matches', { matchday_id: d.id })).length) {
     await store.insert('matches', MATCH_ORDER.map(([home, away], i) => ({ matchday_id: d.id, no: i + 1, home, away, status: 'belum' })));
   }
@@ -298,6 +306,7 @@ async function validateEvent(e, m) {
 app.post('/api/matches/:id/events', need('admin'), wrap(async (req, res) => {
   const { m, d } = await matchContext(req.params.id, req.user);
   const row = await validateEvent(req.body, m);
+  await ensureLineup(d.id);
   await store.insert('events', row);
   // Pemain yang dicatat untuk tim lain otomatis tercatat main untuk tim itu di matchday ini
   const lu = await store.all('lineups', { matchday_id: d.id, player_id: row.player_id });
