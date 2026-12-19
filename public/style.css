@@ -104,3 +104,6 @@ input.i,select.i{min-height:46px;border:1px solid #D9DCE0;border-radius:12px;pad
 .ex{width:1080px;box-sizing:border-box;padding:64px 72px;background:#fff;color:var(--ink);font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
 @media (min-width:760px){main{padding:20px 0 32px}.top{padding:10px max(16px,calc(50% - 360px))}}
 .cap{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;background:#F5C400;color:#3D2E00;font-size:11px;font-weight:800;vertical-align:middle;margin-left:4px}
+.form{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+.form i{width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;color:#fff}
+.form i.M{background:#1E8E3E}.form i.S{background:#9AA1AA}.form i.L{background:var(--red)}.form i.x{background:transparent;border:1.5px solid #C9CED4}

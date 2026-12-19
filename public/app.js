@@ -17,6 +17,7 @@
   const isAdmin = () => !!ME;
   const isSuper = () => ME && ME.role === 'superadmin';
   const short = (t) => t.replace('Team ', '');
+  const formDots = (f) => `<span class="form" aria-label="Performa: ${(f || []).filter(Boolean).join(' ') || 'belum main'}">${(f || []).map((x) => (x ? `<i class="${x}">${x}</i>` : '<i class="x"></i>')).join('')}</span>`;
   const capB = (p) => (p && p.captain ? ' <span class="cap" title="Kapten" aria-label="Kapten">C</span>' : '');
   function toast(msg) {
     const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
@@ -73,8 +74,8 @@
 </${tag}>`;
   }
   function standingsTable(rows) {
-    return `<table class="table"><thead><tr><th>#</th><th>Tim</th><th>M</th><th>S</th><th>K</th><th>SG</th><th>Poin</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${r.rank}</td><td><b>${esc(r.team)}</b>${i === rows.length - 1 && r.p ? ' <span class="tag">Dasar</span>' : ''}</td><td>${r.w}</td><td>${r.pw + r.pl}</td><td>${r.l}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="b">${r.pts}</td></tr>`).join('')}</tbody></table>
-<div class="sub">M menang · S seri (adu penalti) · K kalah. Poin: menang 3, seri + menang penalti 2, kalah penalti 1.</div>`;
+    return `<table class="table"><thead><tr><th>#</th><th>Tim</th><th>M</th><th>S</th><th>K</th><th>SG</th><th>Poin</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${r.rank}</td><td><b>${esc(r.team)}</b>${formDots(r.form)}${i === rows.length - 1 && r.p ? '<br><span class="tag">Dasar klasemen</span>' : ''}</td><td>${r.w}</td><td>${r.pw + r.pl}</td><td>${r.l}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="b">${r.pts}</td></tr>`).join('')}</tbody></table>
+<div class="sub">Bulatan = hasil 4 match tiap tim: <b style="color:#1E8E3E">M</b> menang · <b style="color:#5B6470">S</b> seri · <b style="color:var(--red)">L</b> kalah. Kolom M/S/K: menang, seri (adu penalti), kalah. Poin: menang 3, seri + menang penalti 2, kalah penalti 1.</div>`;
   }
   function leaderList(list, unit, limit) {
     if (!list.length) return '<div class="empty">Belum ada data musim ini.</div>';
@@ -514,8 +515,9 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
   const exHead = (right) => `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:14px"><img src="/logo.png" style="width:64px;height:64px;object-fit:contain" alt=""><span class="d" style="font-weight:800;font-size:28px">FC Sombong</span></div><span style="background:#F2F3F1;border-radius:999px;padding:10px 18px;font-size:22px;font-weight:600">${esc(right)}</span></div>`;
   const exFoot = '<div style="margin-top:36px;padding-top:22px;border-top:2px solid #F0F1F2;display:flex;justify-content:space-between;font-size:20px;color:#5B6470"><span>Poin: menang 3 · seri + menang penalti 2 · kalah penalti 1</span><b style="color:#0E1116">' + esc(location.host) + '</b></div>';
   function exStandings(rows) {
-    return `<div style="margin-top:24px">${rows.map((r, i) => `<div style="display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px 72px 80px 96px;padding:14px 8px;border-top:2px solid #F0F1F2;font-size:30px;align-items:center"><span style="font-weight:700;color:#5B6470">${r.rank}</span><b>${esc(r.team)}${i === rows.length - 1 ? ' <span style="font-size:18px;color:#9B0C24;background:#FCE8EB;border-radius:999px;padding:4px 10px;vertical-align:middle">Dasar klasemen</span>' : ''}</b><span style="text-align:right">${r.w}</span><span style="text-align:right">${r.pw + r.pl}</span><span style="text-align:right">${r.l}</span><span style="text-align:right">${r.gd > 0 ? '+' : ''}${r.gd}</span><b style="text-align:right">${r.pts}</b></div>`).join('')}
-<div style="display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px 72px 80px 96px;padding:8px;font-size:18px;color:#5B6470;font-weight:700"><span></span><span></span><span style="text-align:right">M</span><span style="text-align:right">S</span><span style="text-align:right">K</span><span style="text-align:right">SG</span><span style="text-align:right">Poin</span></div></div>`;
+    return `<div style="margin-top:24px">${rows.map((r, i) => `<div style="display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px 72px 80px 96px;padding:14px 8px;border-top:2px solid #F0F1F2;font-size:30px;align-items:center"><span style="font-weight:700;color:#5B6470">${r.rank}</span><span style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${esc(r.team)}</b><span style="display:inline-flex;gap:6px">${(r.form || []).map((x) => `<span style="width:32px;height:32px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;${x === 'M' ? 'background:#1E8E3E' : x === 'S' ? 'background:#9AA1AA' : x === 'L' ? 'background:#C8102E' : 'border:3px solid #C9CED4;box-sizing:border-box'}">${x}</span>`).join('')}</span></span>${i === rows.length - 1 ? '<span style="align-self:flex-start;font-size:18px;color:#9B0C24;background:#FCE8EB;border-radius:999px;padding:4px 10px;font-weight:700">Dasar klasemen</span>' : ''}</span><span style="text-align:right">${r.w}</span><span style="text-align:right">${r.pw + r.pl}</span><span style="text-align:right">${r.l}</span><span style="text-align:right">${r.gd > 0 ? '+' : ''}${r.gd}</span><b style="text-align:right">${r.pts}</b></div>`).join('')}
+<div style="display:grid;grid-template-columns:56px minmax(0,1fr) 72px 72px 72px 80px 96px;padding:8px;font-size:18px;color:#5B6470;font-weight:700"><span></span><span></span><span style="text-align:right">M</span><span style="text-align:right">S</span><span style="text-align:right">K</span><span style="text-align:right">SG</span><span style="text-align:right">Poin</span></div>
+<div style="margin-top:6px;font-size:20px;color:#5B6470">Bulatan: <b style="color:#1E8E3E">M</b> menang · <b style="color:#5B6470">S</b> seri · <b style="color:#C8102E">L</b> kalah (4 match tiap tim)</div></div>`;
   }
   function exMatch(m) {
     const side = (team, right) => {
