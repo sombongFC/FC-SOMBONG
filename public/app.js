@@ -95,7 +95,7 @@
 <div class="sub">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}${d.postpone_reason ? ' · ' + esc(d.postpone_reason) : ''}</div>${tunda}
 <div class="grid2"><a class="btn ${d.status === 'live' ? '' : 'primary'}" href="#/md/${d.id}">${d.status === 'live' ? 'Lihat skor live' : 'Lihat matchday'}</a><a class="btn" href="#/md/${d.id}/tim">Susunan tim</a></div>
 ${isAdmin() ? `<a class="btn dark" href="#/md/${d.id}/live">Mode Matchday (admin)</a>` : ''}
-</div>`;
+</div>${d.status === 'live' ? `<div class="card"><div class="row"><h2>Klasemen sementara</h2><span class="pill red">LIVE</span></div>${standingsTable(d.standings)}</div>` : ''}`;
     }
     const lastCard = last ? `<a class="card" href="#/md/${last.id}" style="text-decoration:none"><div class="row"><span class="colh" style="color:var(--mute2)">MATCHDAY TERAKHIR</span><span class="sub">${esc(fmtDate(last.date))}</span></div>
 <div class="row"><span class="d" style="font-size:24px;font-weight:800">Juara: ${esc(last.champion)}</span><span class="pill red">${last.standings[0].pts} poin</span></div></a>` : '';
@@ -111,7 +111,15 @@ ${isAdmin() ? `<a class="btn dark" href="#/md/${d.id}/live">Mode Matchday (admin
     const cur = nextMatchday();
     return `<h1>Klasemen</h1><div class="sub">Klasemen dihitung per matchday (satu malam). Juara mingguan musim ini:</div>
 <div class="grid3">${TEAMS.map((t) => `<div class="stat"><b>${S.titles[t]}</b><span>${esc(t)}</span></div>`).join('')}</div>
-${cur && cur.status === 'live' ? `<a class="card red" href="#/md/${cur.id}" style="text-decoration:none"><span class="colh">LIVE</span><b>${esc(fmtDate(cur.date, true))}</b><span class="sub">Lihat klasemen sementara</span></a>` : ''}
+${(() => {
+      const show = cur && cur.status === 'live' ? cur : done[0];
+      if (!show) return '';
+      const live = show.status === 'live';
+      const played = show.matches.filter((m) => m.status !== 'belum').length;
+      return `<div class="card"><div class="row"><h2>${live ? 'Klasemen sementara' : 'Klasemen matchday terakhir'}</h2>${live ? '<span class="pill red">LIVE</span>' : ''}</div>
+<div class="sub">${esc(fmtDate(show.date, true))} · ${played} dari 6 match${live ? ' (termasuk skor match yang sedang berjalan)' : ''}</div>${standingsTable(show.standings)}
+<a class="btn" href="#/md/${show.id}">Lihat semua hasil match</a></div>`;
+    })()}
 <div class="card"><h2>Riwayat matchday</h2><div class="list">${done.map((d) => `<a class="li" href="#/md/${d.id}"><span class="nm">${esc(fmtDate(d.date, true))}</span><span class="pill red">${esc(d.champion)}</span></a>`).join('') || '<div class="empty">Belum ada matchday selesai.</div>'}</div></div>
 <a class="btn" href="#/h2h">Head-to-head antar tim</a><a class="btn" href="#/hof">Hall of Fame 2026</a>`;
   };
@@ -126,7 +134,7 @@ ${d.status !== 'selesai' && d.status !== 'live' ? `<a class="btn" href="#/md/${d
     return `<div class="row"><h1>${esc(fmtDate(d.date, true))}</h1><span class="pill ${d.status === 'live' ? 'red' : ''}">${status}</span></div>
 <div class="sub">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}</div>
 ${d.champion ? `<div class="card red"><span class="colh">JUARA MATCHDAY</span><div class="row"><span class="d" style="font-size:30px;font-weight:800">${esc(d.champion)}</span><span class="d" style="font-size:30px;font-weight:800">${d.standings[0].pts} poin</span></div></div>` : ''}
-<div class="card"><div class="row"><h2>${d.status === 'selesai' ? 'Klasemen malam itu' : 'Klasemen sementara'}</h2></div>${standingsTable(d.standings)}</div>
+<div class="card"><div class="row"><h2>${d.status === 'selesai' ? 'Klasemen malam itu' : 'Klasemen sementara'}</h2>${d.status === 'live' ? '<span class="pill red">LIVE</span>' : ''}</div>${d.status !== 'selesai' ? '<div class="sub">Termasuk skor match yang sedang berjalan.</div>' : ''}${standingsTable(d.standings)}</div>
 ${admin}
 ${ms.length ? '<h2 style="margin-top:6px">Hasil pertandingan</h2>' + ms.map((m) => matchCard(m, true)).join('') : '<div class="card"><div class="sub">Match dibuat otomatis saat admin memulai Mode Matchday.</div></div>'}
 ${ml}
