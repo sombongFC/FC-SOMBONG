@@ -210,6 +210,7 @@ app.patch('/api/players/:id', need('superadmin'), wrap(async (req, res) => {
   if (['aktif', 'pensiun'].includes(req.body.status)) patch.status = req.body.status;
   if (['pemain', 'kiper'].includes(req.body.position)) patch.position = req.body.position;
   if (req.body.name) patch.name = clean(req.body.name, 40);
+  if (typeof req.body.captain === 'boolean') patch.is_captain = req.body.captain;
   if (TEAMS.includes(req.body.home_team) && req.body.home_team !== p.home_team) {
     patch.home_team = req.body.home_team;
     await store.insert('teamHistory', { player_id: p.id, team: req.body.home_team, from_date: isDate(req.body.from) ? req.body.from : new Date().toISOString().slice(0, 10), created_by: req.user.u });

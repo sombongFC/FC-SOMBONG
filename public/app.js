@@ -17,6 +17,7 @@
   const isAdmin = () => !!ME;
   const isSuper = () => ME && ME.role === 'superadmin';
   const short = (t) => t.replace('Team ', '');
+  const capB = (p) => (p && p.captain ? ' <span class="cap" title="Kapten" aria-label="Kapten">C</span>' : '');
   function toast(msg) {
     const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
     document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
@@ -145,7 +146,7 @@ ${ms.some((m) => m.status === 'selesai') ? `<div class="grid2"><button class="bt
       const now = draft[p.id];
       const loan = now && p.home_team && now !== p.home_team;
       const seg = canEdit ? `<div class="seg" role="group" aria-label="Tim ${esc(p.name)}">${TEAMS.map((t) => `<button class="${now === t ? 'on' : ''}" aria-pressed="${now === t}" data-act="luSet" data-id="${p.id}" data-v="${esc(t)}" aria-label="${esc(p.name)} main untuk ${esc(t)}">${short(t)}</button>`).join('')}<button class="off ${!now ? 'on' : ''}" aria-pressed="${!now}" data-act="luSet" data-id="${p.id}" data-v="" aria-label="${esc(p.name)} tidak main">–</button></div>` : '';
-      return `<div class="lineup-row"><div class="nm">${esc(p.name)}${p.position === 'kiper' ? ' <span class="tag grey">Kiper</span>' : ''}${loan ? `<br><span class="tag">Pinjam · dari ${esc(p.home_team)}</span>` : ''}${!p.home_team && now ? '<br><span class="tag grey">Belum punya tim tetap</span>' : ''}</div>${seg}</div>`;
+      return `<div class="lineup-row"><div class="nm">${esc(p.name)}${capB(p)}${p.position === 'kiper' ? ' <span class="tag grey">Kiper</span>' : ''}${loan ? `<br><span class="tag">Pinjam · dari ${esc(p.home_team)}</span>` : ''}${!p.home_team && now ? '<br><span class="tag grey">Belum punya tim tetap</span>' : ''}</div>${seg}</div>`;
     }).join('') || '<div class="empty">Tidak ada pemain di sini.</div>';
     return `<div class="row"><h1>Susunan tim</h1><a class="sub" href="#/md/${d.id}">Matchday</a></div>
 <div class="sub">${esc(fmtDate(d.date, true))}${canEdit ? ' · ketuk A / B / C untuk pinjam khusus matchday ini, – untuk tidak main' : ''}</div>
@@ -192,7 +193,7 @@ ${canEdit ? `<div class="grid2"><button class="btn" data-act="luReset" data-id="
     } else if (L.mode === 'scorer') {
       const col = (team) => teamPlayers(d, team).map((p) => {
         const n = cur.events.filter((e) => e.type === 'goal' && e.player_id === p.id).length;
-        return `<button class="player" data-act="lvScorer" data-id="${p.id}" data-v="${esc(team)}"><span>${esc(p.name)}</span><span class="c">${n || ''}</span></button>`;
+        return `<button class="player" data-act="lvScorer" data-id="${p.id}" data-v="${esc(team)}"><span>${esc(p.name)}${capB(p)}</span><span class="c">${n || ''}</span></button>`;
       }).join('') || '<div class="sub">Belum ada pemain. Atur susunan tim.</div>';
       body = `<div class="sub">Ketuk nama pencetak gol, skor otomatis bertambah.</div>
 <div class="grid2"><span class="colh">GOL ${esc(cur.home.toUpperCase())}</span><span class="colh">GOL ${esc(cur.away.toUpperCase())}</span></div>
@@ -276,7 +277,7 @@ ${S.leaders[t[0]].length ? `<button class="btn primary" data-act="exLeader" data
     const aktif = S.players.filter((p) => p.status === 'aktif'), pensiun = S.players.filter((p) => p.status !== 'aktif');
     const th = (k, label, full) => `<th style="padding:0"><button data-act="pemSort" data-v="${k}" aria-pressed="${key === k}" aria-label="Urutkan berdasarkan ${full}" style="min-height:44px;width:100%;border:0;background:${key === k ? 'var(--ink)' : 'transparent'};color:${key === k ? '#fff' : 'var(--mute2)'};border-radius:10px;font-size:12px;font-weight:800;text-align:${k === 'name' ? 'left' : 'center'};padding:0 8px">${label}${key === k ? (k === 'name' ? ' ↑' : ' ↓') : ''}</button></th>`;
     const head = `<thead><tr><th style="width:28px"></th>${th('name', 'Nama', 'nama')}${cols.map(([k, l]) => th(k, l, { goals: 'gol', assists: 'assist', ownGoals: 'own goal', yellows: 'kartu kuning' }[k])).join('')}</tr></thead>`;
-    const body = (list) => sortRows(list).map((r, i) => `<tr><td style="color:var(--mute2);font-weight:700;width:28px">${i + 1}</td><td><a href="#/p/${r.p.id}" style="text-decoration:none;font-weight:600">${esc(r.p.name)}</a>${r.p.position === 'kiper' ? ' <span class="tag grey">GK</span>' : ''}<div class="sub" style="font-size:12px">${esc(r.p.home_team || '')}</div></td>${cols.map(([k]) => `<td style="text-align:center;${key === k ? 'font-weight:800;color:var(--ink)' : 'color:var(--ink2)'}">${r[k] || 0}</td>`).join('')}</tr>`).join('');
+    const body = (list) => sortRows(list).map((r, i) => `<tr><td style="color:var(--mute2);font-weight:700;width:28px">${i + 1}</td><td><a href="#/p/${r.p.id}" style="text-decoration:none;font-weight:600">${esc(r.p.name)}</a>${capB(r.p)}${r.p.position === 'kiper' ? ' <span class="tag grey">GK</span>' : ''}<div class="sub" style="font-size:12px">${esc(r.p.home_team || '')}</div></td>${cols.map(([k]) => `<td style="text-align:center;${key === k ? 'font-weight:800;color:var(--ink)' : 'color:var(--ink2)'}">${r[k] || 0}</td>`).join('')}</tr>`).join('');
     return `<h1>Pemain</h1><div class="sub">${aktif.length} pemain aktif. Angka = Musim ${S.season}. Ketuk judul kolom untuk mengurutkan.</div>
 <div class="card" style="padding:8px 10px"><table class="table">${head}<tbody>${body(aktif)}</tbody></table></div>
 <div class="sub">Gol · Assist · OG = own goal · YC = kartu kuning</div>
@@ -293,7 +294,7 @@ ${UI.showRetired ? `<div class="card" style="padding:8px 10px"><h2 style="paddin
     const pbt = Object.entries(pr.playedByTeam);
     const hist = pr.history.concat([{ season: S.season, goals: pr.goals, assists: pr.assists, yellows: pr.yellows }]).sort((a, b) => a.season - b.season);
     return `<div class="card" style="flex-direction:row;align-items:center;gap:14px"><div style="width:72px;height:72px;border-radius:36px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-family:Display;font-weight:800;font-size:28px;color:var(--mute)">${esc(p.name.slice(0, 1))}</div>
-<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0">${esc(p.name)}</h1><div class="sub">${p.status === 'pensiun' ? 'Pensiun' : 'Tim tetap: <b>' + esc(p.home_team || 'belum ada') + '</b>'}${p.position === 'kiper' ? ' · Kiper' : ''}</div>
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0">${esc(p.name)}${capB(p)}</h1><div class="sub">${p.status === 'pensiun' ? 'Pensiun' : 'Tim tetap: <b>' + esc(p.home_team || 'belum ada') + '</b>'}${p.position === 'kiper' ? ' · Kiper' : ''}${p.captain ? ' · Kapten' : ''}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">${rank >= 0 && rank < 10 ? `<span class="pill red">#${rank + 1} Top skor</span>` : ''}${pr.hatTricks ? `<span class="pill">${pr.hatTricks} hat-trick</span>` : ''}</div></div></div>
 <div class="grid3">${[[pr.goals, 'Gol'], [pr.assists, 'Assist'], [pr.goals + pr.assists, 'Gol + assist'], [pr.yellows, 'Kartu kuning'], [pr.ownGoals, 'Own goal'], [pr.played, 'Match dimainkan']].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
 <div class="grid2"><div class="stat"><b>${pr.winRate == null ? '–' : pr.winRate + '%'}</b><span>Win rate (menang + menang penalti)</span></div><div class="stat"><b>${pr.pointsForTeam}</b><span>Poin untuk tim</span></div></div>
@@ -377,6 +378,7 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
 <label class="f">Posisi<select class="i" id="ePPos"><option value="pemain" ${p.position === 'pemain' ? 'selected' : ''}>Pemain</option><option value="kiper" ${p.position === 'kiper' ? 'selected' : ''}>Kiper</option></select></label>
 <label class="f">Tim tetap (transfer permanen)<select class="i" id="ePTeam"><option value="">${p.home_team ? esc(p.home_team) + ' (tetap)' : 'Belum'}</option>${TEAMS.filter((t) => t !== p.home_team).map((t) => `<option>${t}</option>`).join('')}</select></label>
 <label class="f">Berlaku mulai<input class="i" type="date" id="ePFrom"></label>
+<label class="row" style="justify-content:flex-start;gap:10px;font-weight:600;min-height:44px"><input type="checkbox" id="ePCap" ${p.captain ? 'checked' : ''} style="width:22px;height:22px"> Kapten tim</label>
 <button class="btn primary" data-act="pSave" data-id="${p.id}">Simpan</button></div>`;
   };
 
@@ -472,7 +474,7 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
     logout: () => act(() => api('POST', '/api/logout'), 'Sudah keluar.'),
     mdNew: () => act(async () => { const d = await api('POST', '/api/matchdays', { date: val('nDate'), time_text: val('nTime'), venue: val('nVenue') }); location.hash = '#/md/' + d.id; }, 'Matchday dibuat.'),
     pNew: () => act(() => api('POST', '/api/players', { name: val('pName'), home_team: val('pTeam') || null, position: val('pPos') }), 'Pemain ditambahkan.'),
-    pSave: (el) => act(() => api('PATCH', `/api/players/${el.dataset.id}`, { name: val('ePName'), status: val('ePStatus'), position: val('ePPos'), home_team: val('ePTeam') || undefined, from: val('ePFrom') || undefined }), 'Pemain tersimpan.').then(() => { location.hash = '#/p/' + el.dataset.id; }),
+    pSave: (el) => act(() => api('PATCH', `/api/players/${el.dataset.id}`, { name: val('ePName'), status: val('ePStatus'), position: val('ePPos'), home_team: val('ePTeam') || undefined, from: val('ePFrom') || undefined, captain: document.getElementById('ePCap').checked }), 'Pemain tersimpan.').then(() => { location.hash = '#/p/' + el.dataset.id; }),
     uNew: () => act(() => api('POST', '/api/users', { username: val('uUser'), password: val('uPass'), role: val('uRole') }), 'Akun dibuat.'),
     uDel: (el) => { if (confirm('Hapus akun ini?')) act(() => api('DELETE', `/api/users/${el.dataset.id}`), 'Akun dihapus.'); },
     pw: () => act(() => api('POST', '/api/password', { old: val('cOld'), password: val('cNew') }), 'Password diganti.'),
@@ -540,7 +542,7 @@ ${exStandings(d.standings)}`;
     }
     if (kind === 'tim') {
       const d = x, lu = lineupOf(d);
-      const col = (t) => `<div style="background:#F5F6F4;border-radius:24px;padding:24px"><div class="d" style="font-size:36px;font-weight:800;margin-bottom:12px">${esc(t)}</div>${S.players.filter((p) => lu[p.id] === t).sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div style="font-size:24px;padding:6px 0;border-top:1px solid #E6E8EB">${esc(p.name)}${p.home_team && p.home_team !== t ? ` <span style="font-size:16px;color:#9B0C24;background:#FCE8EB;border-radius:999px;padding:2px 8px">dari ${esc(p.home_team)}</span>` : ''}</div>`).join('')}</div>`;
+      const col = (t) => `<div style="background:#F5F6F4;border-radius:24px;padding:24px"><div class="d" style="font-size:36px;font-weight:800;margin-bottom:12px">${esc(t)}</div>${S.players.filter((p) => lu[p.id] === t).sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div style="font-size:24px;padding:6px 0;border-top:1px solid #E6E8EB">${esc(p.name)}${p.captain ? ' <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;background:#F5C400;color:#3D2E00;font-size:16px;font-weight:800;vertical-align:middle">C</span>' : ''}${p.home_team && p.home_team !== t ? ` <span style="font-size:16px;color:#9B0C24;background:#FCE8EB;border-radius:999px;padding:2px 8px">dari ${esc(p.home_team)}</span>` : ''}</div>`).join('')}</div>`;
       return `<div class="ex">${exHead(fmtDate(d.date, true))}<h1 class="d" style="margin:44px 0 0;font-size:76px;font-weight:800;line-height:1">Susunan tim</h1><div style="margin-top:14px;font-size:26px;color:#4A525C">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}</div><div style="margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">${TEAMS.map(col).join('')}</div>${exFoot}</div>`;
     }
     if (kind === 'tunda') {

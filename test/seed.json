@@ -5,406 +5,464 @@
 "name": "Alin",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 2,
 "name": "Manted",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 3,
 "name": "Mulyadi",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 4,
 "name": "Koko Lobang",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 5,
 "name": "Otong",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 6,
 "name": "William",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 7,
 "name": "Alung",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": true
 },
 {
 "id": 8,
 "name": "Bije",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": true
 },
 {
 "id": 9,
 "name": "Harianto",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 10,
 "name": "Toni",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": true
 },
 {
 "id": 11,
 "name": "Bong Tek Miau",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 12,
 "name": "Septian",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 13,
 "name": "Ko Ayung",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 14,
 "name": "Samuel",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 15,
 "name": "Eko",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 16,
 "name": "Pdt Rio Carlos",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 17,
 "name": "CanPin (CP)",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 18,
 "name": "Haris",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 19,
 "name": "Krisjon",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 20,
 "name": "SeptianBe",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 21,
 "name": "Jason",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 22,
 "name": "Ko Dharma",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 23,
 "name": "Paul Sanga",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 24,
 "name": "Jesen",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 25,
 "name": "Mings",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 26,
 "name": "Robby",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 27,
 "name": "Hary",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 28,
 "name": "Valdo",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 29,
 "name": "Akew",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 30,
 "name": "Manto",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 31,
 "name": "Papa Ron",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 32,
 "name": "Lapchiong",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 33,
 "name": "Marcel",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 34,
 "name": "Telly",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 35,
 "name": "Tomo",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 36,
 "name": "Buddi",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 37,
 "name": "DeniFG",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 38,
 "name": "Jovi",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 39,
 "name": "Ko Agus",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 40,
 "name": "Martin",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 41,
 "name": "Tandela",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 42,
 "name": "Trafford",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 43,
 "name": "Alfin GK",
 "status": "aktif",
 "position": "kiper",
-"home_team": "Team A"
+"home_team": "Team A",
+"is_captain": false
 },
 {
 "id": 44,
 "name": "Ali GK",
 "status": "aktif",
 "position": "kiper",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 45,
 "name": "Jack",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team C"
+"home_team": "Team C",
+"is_captain": false
 },
 {
 "id": 46,
 "name": "Pdt Sammy",
 "status": "aktif",
 "position": "pemain",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 47,
 "name": "Wahyu GK",
 "status": "aktif",
 "position": "kiper",
-"home_team": "Team B"
+"home_team": "Team B",
+"is_captain": false
 },
 {
 "id": 48,
 "name": "Denis",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 49,
 "name": "Gading",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 50,
 "name": "Jange",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 51,
 "name": "Stephen",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 52,
 "name": "Afdal",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 53,
 "name": "Jovan",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 54,
 "name": "Yudi",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 55,
 "name": "Hansen",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 56,
 "name": "Hendry",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 57,
 "name": "Kenz",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 },
 {
 "id": 58,
 "name": "Keven",
 "status": "pensiun",
 "position": "pemain",
-"home_team": null
+"home_team": null,
+"is_captain": false
 }
 ],
 "totals": [
