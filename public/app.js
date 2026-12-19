@@ -251,11 +251,17 @@ ${S.leaders[t[0]].length ? `<button class="btn primary" data-act="exLeader" data
   };
 
   pages.pemain = () => {
-    const by = (st) => S.players.filter((p) => p.status === st);
-    const li = (p) => { const pr = S.profiles[p.id] || {}; return `<a class="li" href="#/p/${p.id}"><span class="nm">${esc(p.name)}${p.position === 'kiper' ? ' <span class="tag grey">Kiper</span>' : ''}</span><span class="sub">${esc(p.home_team || '')}</span><span class="v">${pr.goals || 0}</span></a>`; };
-    return `<h1>Pemain</h1><div class="sub">${by('aktif').length} aktif · ${by('pensiun').length} pensiun. Angka = gol musim ini.</div>
-<div class="card"><h2>Aktif</h2><div class="list">${by('aktif').map(li).join('')}</div></div>
-<div class="card"><h2>Pensiun</h2><div class="list">${by('pensiun').map(li).join('')}</div></div>`;
+    const cols = [['goals', 'Gol'], ['assists', 'Assist'], ['ownGoals', 'OG'], ['yellows', 'YC']];
+    const key = UI.pemSort || 'goals';
+    const list = S.players.filter((p) => p.status === 'aktif' || UI.showRetired).map((p) => Object.assign({ p }, S.profiles[p.id] || {}));
+    list.sort((a, b) => (key === 'name' ? a.p.name.localeCompare(b.p.name) : (b[key] || 0) - (a[key] || 0) || (b.goals || 0) - (a.goals || 0) || a.p.name.localeCompare(b.p.name)));
+    const nAktif = S.players.filter((p) => p.status === 'aktif').length, nPensiun = S.players.length - nAktif;
+    const th = (k, label, full) => `<th style="padding:0"><button data-act="pemSort" data-v="${k}" aria-pressed="${key === k}" aria-label="Urutkan berdasarkan ${full}" style="min-height:44px;width:100%;border:0;background:${key === k ? 'var(--ink)' : 'transparent'};color:${key === k ? '#fff' : 'var(--mute2)'};border-radius:10px;font-size:12px;font-weight:800;text-align:${k === 'name' ? 'left' : 'center'};padding:0 8px">${label}${key === k ? (k === 'name' ? ' ↑' : ' ↓') : ''}</button></th>`;
+    const rows = list.map((r, i) => `<tr><td style="color:var(--mute2);font-weight:700;width:28px">${i + 1}</td><td><a href="#/p/${r.p.id}" style="text-decoration:none;font-weight:600">${esc(r.p.name)}</a>${r.p.position === 'kiper' ? ' <span class="tag grey">GK</span>' : ''}${r.p.status === 'pensiun' ? ' <span class="tag grey">Pensiun</span>' : ''}<div class="sub" style="font-size:12px">${esc(r.p.home_team || '')}</div></td>${cols.map(([k]) => `<td style="text-align:center;${key === k ? 'font-weight:800;color:var(--ink)' : 'color:var(--ink2)'}">${r[k] || 0}</td>`).join('')}</tr>`).join('');
+    return `<h1>Pemain</h1><div class="sub">${nAktif} aktif${UI.showRetired ? ' · ' + nPensiun + ' pensiun ditampilkan' : ''}. Angka = Musim ${S.season}. Ketuk judul kolom untuk mengurutkan.</div>
+<button class="btn sm ${UI.showRetired ? 'on' : ''}" data-act="pemRetired" aria-pressed="${!!UI.showRetired}">${UI.showRetired ? 'Sembunyikan pemain pensiun' : 'Tampilkan pemain pensiun (' + nPensiun + ')'}</button>
+<div class="card" style="padding:8px 10px"><table class="table"><thead><tr><th style="width:28px"></th>${th('name', 'Nama', 'nama')}${cols.map(([k, l]) => th(k, l, { goals: 'gol', assists: 'assist', ownGoals: 'own goal', yellows: 'kartu kuning' }[k])).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+<div class="sub">Gol · Assist · OG = own goal · YC = kartu kuning</div>`;
   };
 
   pages.profil = (id) => {
@@ -430,6 +436,8 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
       act(async () => { await api('POST', `/api/matches/${el.dataset.id}/correct`, { reason: c.reason, pen_winner: c.pen || null, events: c.events.map((e) => ({ type: e.type, team: e.team, player_id: e.player_id, assist_id: e.type === 'goal' && e.assist_id ? e.assist_id : null })) }); UI.correct = null; }, 'Koreksi tersimpan. Klasemen dan statistik dihitung ulang.');
     },
     statTab: (el) => { UI.statTab = el.dataset.v; render(); },
+    pemSort: (el) => { UI.pemSort = el.dataset.v; render(); },
+    pemRetired: () => { UI.showRetired = !UI.showRetired; render(); },
     h2hPair: (el) => { UI.h2h = Number(el.dataset.v); UI.h2hMonth = null; render(); },
     h2hSeason: (el) => { UI.h2hSeason = Number(el.dataset.v); UI.h2hMonth = null; render(); },
     h2hMonth: (el) => { UI.h2hMonth = el.dataset.v; render(); },
