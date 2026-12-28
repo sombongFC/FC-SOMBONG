@@ -107,3 +107,5 @@ input.i,select.i{min-height:46px;border:1px solid #D9DCE0;border-radius:12px;pad
 .form{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
 .form i{width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;color:#fff}
 .form i.M{background:#1E8E3E}.form i.S{background:#9AA1AA}.form i.L{background:var(--red)}.form i.x{background:transparent;border:1.5px solid #C9CED4}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.chips .btn{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}

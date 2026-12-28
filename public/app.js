@@ -3,7 +3,7 @@
 (function () {
   const $app = document.getElementById('app');
   let S = null, ME = null, HOF = null;
-  const UI = { mdTab: {}, live: {}, statTab: 'goals', h2h: 0, h2hSeason: 2027, h2hMonth: null, lineupDraft: {}, lineupView: 'Team A', correct: null };
+  const UI = { mdTab: {}, live: {}, statTab: 'goals', h2h: 0, h2hSeason: 2027, h2hMonth: null, lineupDraft: {}, lineupView: 'Team A', correct: null, kTab: 'md', kMonth: null };
   const TEAMS = ['Team A', 'Team B', 'Team C'];
   const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -109,10 +109,60 @@ ${isAdmin() ? `<a class="btn dark" href="#/md/${d.id}/live">Mode Matchday (admin
 <div class="card"><div class="row"><h2>Top skor</h2><a class="sub" href="#/statistik">Semua</a></div>${leaderList(g, 'gol', 3)}</div>`;
   };
 
+  // ---------- klasemen periode (bulanan / tahunan) ----------
+  const TEAM_CLR = { 'Team A': 'var(--red)', 'Team B': 'var(--ink)', 'Team C': '#2B6CB0' };
+  const monthKey = (d) => d.date.slice(0, 7);
+  const monthName = (k) => BULAN[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(0, 4);
+  function periodTable(mds) {
+    const rows = {};
+    TEAMS.forEach((t) => { rows[t] = { team: t, p: 0, w: 0, pw: 0, pl: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, titles: 0, md: 0, form: [] }; });
+    const ms = [];
+    mds.forEach((d) => {
+      d.standings.forEach((r) => { const x = rows[r.team]; if (!x || !r.p) return; ['p', 'w', 'pw', 'pl', 'l', 'gf', 'ga', 'pts'].forEach((k) => { x[k] += r[k]; }); x.md++; });
+      if (d.champion) rows[d.champion].titles++;
+      d.matches.filter((m) => m.status === 'selesai').forEach((m) => ms.push(m));
+    });
+    const list = Object.values(rows);
+    list.forEach((r) => {
+      r.gd = r.gf - r.ga;
+      const mine = ms.filter((m) => m.home === r.team || m.away === r.team).slice(-4);
+      r.form = mine.map((m) => { const gf = m.home === r.team ? m.h : m.a, ga = m.home === r.team ? m.a : m.h; return gf > ga ? 'M' : gf < ga ? 'L' : 'S'; });
+      while (r.form.length < 4) r.form.push('');
+    });
+    list.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || b.titles - a.titles || a.team.localeCompare(b.team));
+    list.forEach((r, i) => { r.rank = i + 1; });
+    return list;
+  }
+  function periodTableHtml(rows) {
+    return `<table class="table"><thead><tr><th>#</th><th>Tim</th><th>MD</th><th>M</th><th>S</th><th>K</th><th>SG</th><th>Juara</th><th>Poin</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.rank}</td><td><b>${esc(r.team)}</b>${formDots(r.form)}</td><td>${r.md}</td><td>${r.w}</td><td>${r.pw + r.pl}</td><td>${r.l}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td>${r.titles}×</td><td class="b">${r.pts}</td></tr>`).join('')}</tbody></table>
+<div class="sub">MD = matchday dimainkan · Juara = berapa kali juara matchday · Bulatan = 4 match terakhir di periode ini. Urutan: poin, selisih gol, gol, jumlah juara.</div>`;
+  }
+  function raceChart(mds) {
+    if (mds.length < 2) return '';
+    const n = mds.length, ranks = {}; TEAMS.forEach((t) => { ranks[t] = []; });
+    let fin = [];
+    for (let i = 1; i <= n; i++) { fin = periodTable(mds.slice(0, i)); fin.forEach((r) => ranks[r.team].push(r.rank)); }
+    const W = 320, H = 150, X = (i) => 34 + i * (W - 44) / Math.max(1, n - 1), Y = (r) => 14 + (r - 1) * (H - 40) / 2;
+    const off = { 'Team A': -2, 'Team B': 0, 'Team C': 2 };
+    let grid = [1, 2, 3].map((r) => `<line x1="30" x2="${W - 6}" y1="${Y(r)}" y2="${Y(r)}" stroke="#EEF0F2"/><text x="4" y="${Y(r) + 4}" font-size="11" fill="#7A828C">#${r}</text>`).join('');
+    let last = '';
+    mds.forEach((d, i) => { const k = monthKey(d); if (k !== last) { last = k; grid += `<text x="${X(i)}" y="${H - 6}" font-size="10" fill="#7A828C" text-anchor="middle">${BULAN[Number(k.slice(5, 7)) - 1]}</text>`; } });
+    const lines = TEAMS.map((t) => `<polyline fill="none" stroke="${TEAM_CLR[t]}" stroke-width="3" stroke-linejoin="round" points="${ranks[t].map((r, i) => X(i).toFixed(1) + ',' + (Y(r) + off[t]).toFixed(1)).join(' ')}"/>${ranks[t].map((r, i) => `<circle cx="${X(i).toFixed(1)}" cy="${(Y(r) + off[t]).toFixed(1)}" r="3" fill="${TEAM_CLR[t]}"/>`).join('')}`).join('');
+    const leadCount = {}; TEAMS.forEach((t) => { leadCount[t] = ranks[t].filter((r) => r === 1).length; });
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Posisi klasemen tahunan tiap tim setelah tiap matchday">${grid}${lines}</svg>
+<div class="row" style="justify-content:flex-start;gap:14px;font-size:12px;font-weight:600;flex-wrap:wrap">${TEAMS.map((t) => `<span><span class="tag" style="background:${TEAM_CLR[t]};color:#fff">&nbsp;</span> ${esc(t)} · memimpin ${leadCount[t]}×</span>`).join('')}</div>`;
+  }
+
   pages.klasemen = () => {
     const done = S.matchdays.filter((d) => d.status === 'selesai').slice().reverse();
     const cur = nextMatchday();
-    return `<h1>Klasemen</h1><div class="sub">Klasemen dihitung per matchday (satu malam). Juara mingguan musim ini:</div>
+    const asc = done.slice().reverse();
+    const months = [...new Set(asc.map(monthKey))];
+    const tab = UI.kTab;
+    const tabs = `<div class="tabs">${[['md', 'Matchday'], ['bulan', 'Bulanan'], ['tahun', 'Tahunan']].map((x) => `<button class="btn ${x[0] === tab ? 'on' : ''}" data-act="kTab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+    let content = '';
+    if (tab === 'md') {
+      content = `<div class="sub">Klasemen dihitung per matchday (satu malam). Juara mingguan musim ini:</div>
 <div class="grid3">${TEAMS.map((t) => `<div class="stat"><b>${S.titles[t]}</b><span>${esc(t)}</span></div>`).join('')}</div>
 ${(() => {
       const show = cur && cur.status === 'live' ? cur : done[0];
@@ -123,6 +173,28 @@ ${(() => {
 <div class="sub">${esc(fmtDate(show.date, true))} · ${played} dari 6 match${live ? ' (termasuk skor match yang sedang berjalan)' : ''}</div>${standingsTable(show.standings)}
 <a class="btn" href="#/md/${show.id}">Lihat semua hasil match</a></div>`;
     })()}
+<div class="card"><h2>Riwayat matchday</h2><div class="list">${done.map((d) => `<a class="li" href="#/md/${d.id}"><span class="nm">${esc(fmtDate(d.date, true))}</span><span class="pill red">${esc(d.champion)}</span></a>`).join('') || '<div class="empty">Belum ada matchday selesai.</div>'}</div></div>
+`;
+    } else if (!asc.length) {
+      content = '<div class="card"><div class="empty">Belum ada matchday selesai musim ini.</div></div>';
+    } else if (tab === 'bulan') {
+      const sel = months.includes(UI.kMonth) ? UI.kMonth : months[months.length - 1];
+      const mds = asc.filter((d) => monthKey(d) === sel), rows = periodTable(mds);
+      content = `<div class="chips">${months.map((k) => `<button class="btn sm ${k === sel ? 'on' : ''}" data-act="kMonth" data-v="${k}">${monthName(k)}</button>`).join('')}</div>
+<div class="card"><div class="row"><h2>Klasemen ${monthName(sel)}</h2></div><div class="sub">${mds.length} matchday selesai · memimpin: <b>${esc(rows[0].team)}</b></div>${periodTableHtml(rows)}
+<button class="btn" data-act="exPeriode" data-v="${sel}">Bagikan klasemen ${monthName(sel)}</button></div>`;
+    } else {
+      const rows = periodTable(asc);
+      const lead = months.map((k) => {
+        const upto = asc.filter((d) => monthKey(d) <= k), inM = asc.filter((d) => monthKey(d) === k);
+        return `<div class="li"><span class="nm">${monthName(k)}</span><span class="sub">juara bulan: <b>${esc(periodTable(inM)[0].team)}</b></span><span class="pill red">${esc(periodTable(upto)[0].team)}</span></div>`;
+      }).join('');
+      content = `<div class="card"><h2>Klasemen Tahunan ${S.season || ''}</h2><div class="sub">${asc.length} matchday selesai · memimpin: <b>${esc(rows[0].team)}</b></div>${periodTableHtml(rows)}
+<button class="btn" data-act="exPeriode" data-v="tahun">Bagikan klasemen tahunan</button></div>
+<div class="card"><h2>Perburuan gelar</h2><div class="sub">Posisi tiap tim di klasemen tahunan setelah setiap matchday. Garis paling atas = pemimpin.</div>${raceChart(asc)}</div>
+<div class="card"><h2>Pemimpin tiap bulan</h2><div class="sub">Label merah = pemimpin klasemen tahunan di akhir bulan itu.</div><div class="list">${lead}</div></div>`;
+    }
+    return `<h1>Klasemen</h1>${tabs}${content}
 <div class="card"><h2>Riwayat matchday</h2><div class="list">${done.map((d) => `<a class="li" href="#/md/${d.id}"><span class="nm">${esc(fmtDate(d.date, true))}</span><span class="pill red">${esc(d.champion)}</span></a>`).join('') || '<div class="empty">Belum ada matchday selesai.</div>'}</div></div>
 <a class="btn" href="#/h2h">Head-to-head antar tim</a><a class="btn" href="#/hof">Hall of Fame 2026</a>`;
   };
@@ -486,6 +558,9 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
       if (!c.reason.trim()) { toast('Isi alasan koreksi dulu.'); return; }
       act(async () => { await api('POST', `/api/matches/${el.dataset.id}/correct`, { reason: c.reason, pen_winner: c.pen || null, events: c.events.map((e) => ({ type: e.type, team: e.team, player_id: e.player_id, assist_id: e.type === 'goal' && e.assist_id ? e.assist_id : null })) }); UI.correct = null; }, 'Koreksi tersimpan. Klasemen dan statistik dihitung ulang.');
     },
+    kTab: (el) => { UI.kTab = el.dataset.v; render(); },
+    kMonth: (el) => { UI.kMonth = el.dataset.v; render(); },
+    exPeriode: (el) => { const asc = S.matchdays.filter((d) => d.status === 'selesai'); const v = el.dataset.v; const mds = v === 'tahun' ? asc : asc.filter((d) => monthKey(d) === v); exportImg('periode', { title: v === 'tahun' ? 'Klasemen tahunan' : 'Klasemen ' + monthName(v), mds }); },
     statTab: (el) => { UI.statTab = el.dataset.v; render(); },
     pemSort: (el) => { UI.pemSort = el.dataset.v; render(); },
     pemRetired: () => { UI.showRetired = !UI.showRetired; render(); },
@@ -549,6 +624,16 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);column-gap:24px;border-top:2px solid #E6E8EB;padding-top:14px">${side(m.home)}<div style="background:#D9DCE0"></div>${side(m.away, true)}</div></div>`;
   }
   function exHtml(kind, x) {
+    if (kind === 'periode') {
+      const rows = periodTable(x.mds), ms = x.mds.flatMap((d) => d.matches.filter((m) => m.status === 'selesai'));
+      const goals = ms.reduce((t, m) => t + m.h + m.a, 0);
+      return `<div class="ex">${exHead('Musim ' + (S.season || ''))}
+<h1 class="d" style="margin:44px 0 0;font-size:76px;font-weight:800;line-height:1">${esc(x.title)}</h1>
+<div style="margin-top:14px;font-size:26px;color:#4A525C">${x.mds.length} matchday · ${ms.length} match · ${goals} gol</div>
+<div style="margin-top:32px;background:#C8102E;color:#fff;border-radius:28px;padding:28px 36px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:22px;font-weight:700;color:#FFE3E7;letter-spacing:.06em">MEMIMPIN KLASEMEN</div><div class="d" style="font-weight:800;font-size:64px;line-height:1.05">${esc(rows[0].team)}</div><div style="font-size:22px;color:#FFE3E7">${rows[0].titles}× juara matchday</div></div><div style="text-align:right"><div class="d" style="font-weight:800;font-size:72px;line-height:1">${rows[0].pts}</div><div style="font-size:22px;color:#FFE3E7">poin</div></div></div>
+${exStandings(rows)}
+<div style="margin-top:14px;font-size:22px;color:#4A525C">Juara matchday: ${rows.map((r) => esc(r.team) + ' ' + r.titles + '×').join(' · ')}</div>${exFoot}</div>`;
+    }
     if (kind === 'klasemen' || kind === 'rekap') {
       const d = x, done = d.matches.filter((m) => m.status === 'selesai');
       const goals = done.reduce((s, m) => s + m.h + m.a, 0), assists = done.reduce((s, m) => s + m.events.filter((e) => e.assist_id).length, 0);
