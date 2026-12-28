@@ -18,6 +18,8 @@
   const isSuper = () => ME && ME.role === 'superadmin';
   const short = (t) => t.replace('Team ', '');
   const formDots = (f) => `<span class="form" aria-label="Performa: ${(f || []).filter(Boolean).join(' ') || 'belum main'}">${(f || []).map((x) => (x ? `<i class="${x}">${x}</i>` : '<i class="x"></i>')).join('')}</span>`;
+  const mdInfo = (d) => [d.time_text ? 'Jam ' + d.time_text : '', d.venue || '', d.referee ? 'Wasit: ' + d.referee : ''].filter(Boolean).map(esc).join(' · ');
+  const infoLine = (d) => { const t = mdInfo(d); if (t) return t; return isAdmin() ? `<a href="#/md/${d.id}/info" style="color:inherit">Isi jam, lapangan &amp; wasit</a>` : 'Jam &amp; lapangan menyusul'; };
   const capB = (p) => (p && p.captain ? ' <span class="cap" title="Kapten" aria-label="Kapten">C</span>' : '');
   function toast(msg) {
     const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
@@ -93,9 +95,9 @@
       next = `<div class="card ${d.status === 'live' ? 'red' : ''}">
 <div class="row"><span class="colh">${d.status === 'live' ? 'LIVE SEKARANG' : 'MATCHDAY BERIKUTNYA'}</span>${d.status === 'ditunda' ? '<span class="pill soft">Ditunda</span>' : ''}</div>
 <div class="d" style="font-size:26px;font-weight:800">${esc(fmtDate(d.date, true))}</div>
-<div class="sub">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}${d.postpone_reason ? ' · ' + esc(d.postpone_reason) : ''}</div>${tunda}
+<div class="sub">${infoLine(d)}${d.postpone_reason ? ' · ' + esc(d.postpone_reason) : ''}</div>${tunda}
 <div class="grid2"><a class="btn ${d.status === 'live' ? '' : 'primary'}" href="#/md/${d.id}">${d.status === 'live' ? 'Lihat skor live' : 'Lihat matchday'}</a><a class="btn" href="#/md/${d.id}/tim">Susunan tim</a></div>
-${isAdmin() ? `<a class="btn dark" href="#/md/${d.id}/live">Mode Matchday (admin)</a>` : ''}
+${isAdmin() ? `<a class="btn dark" href="#/md/${d.id}/live">Mode Matchday (admin)</a><a class="btn" href="#/md/${d.id}/info">Ubah jam, lapangan &amp; wasit</a>` : ''}
 </div>${d.status === 'live' ? `<div class="card"><div class="row"><h2>Klasemen sementara</h2><span class="pill red">LIVE</span></div>${standingsTable(d.standings)}</div>` : ''}`;
     }
     const lastCard = last ? `<a class="card" href="#/md/${last.id}" style="text-decoration:none"><div class="row"><span class="colh" style="color:var(--mute2)">MATCHDAY TERAKHIR</span><span class="sub">${esc(fmtDate(last.date))}</span></div>
@@ -130,10 +132,11 @@ ${(() => {
     const ms = d.matches;
     const status = { terjadwal: 'Terjadwal', ditunda: 'Ditunda', live: 'LIVE', selesai: 'Selesai' }[d.status];
     const admin = isAdmin() ? `<div class="grid2"><a class="btn dark" href="#/md/${d.id}/live">Mode Matchday</a><a class="btn" href="#/md/${d.id}/tim">Susunan tim</a></div>
+<a class="btn" href="#/md/${d.id}/info">Ubah jam, lapangan &amp; wasit</a>
 ${d.status !== 'selesai' && d.status !== 'live' ? `<a class="btn" href="#/md/${d.id}/tunda">Tunda / ubah jadwal</a>` : ''}` : `<a class="btn" href="#/md/${d.id}/tim">Susunan tim</a>`;
     const ml = d.milestones.length ? `<div class="card"><h2>Milestone malam ini</h2>${d.milestones.map((x) => `<div class="ms"><i>★</i><span>${esc(x.text)}</span></div>`).join('')}</div>` : '';
     return `<div class="row"><h1>${esc(fmtDate(d.date, true))}</h1><span class="pill ${d.status === 'live' ? 'red' : ''}">${status}</span></div>
-<div class="sub">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}</div>
+<div class="sub">${infoLine(d)}</div>
 ${d.champion ? `<div class="card red"><span class="colh">JUARA MATCHDAY</span><div class="row"><span class="d" style="font-size:30px;font-weight:800">${esc(d.champion)}</span><span class="d" style="font-size:30px;font-weight:800">${d.standings[0].pts} poin</span></div></div>` : ''}
 <div class="card"><div class="row"><h2>${d.status === 'selesai' ? 'Klasemen malam itu' : 'Klasemen sementara'}</h2>${d.status === 'live' ? '<span class="pill red">LIVE</span>' : ''}</div>${d.status !== 'selesai' ? '<div class="sub">Termasuk skor match yang sedang berjalan.</div>' : ''}${standingsTable(d.standings)}</div>
 ${admin}
@@ -351,6 +354,17 @@ ${months.length ? `<div class="chart" style="--n:${months.length}">${months.map(
 <a class="btn" href="#/h2h">Head-to-head antar tim</a><a class="btn" href="#/hof">Hall of Fame 2026</a><a class="btn" href="#/klasemen">Riwayat matchday</a>
 <a class="btn ${ME ? 'dark' : ''}" href="#/admin">${ME ? 'Admin (' + esc(ME.username) + ')' : 'Login admin'}</a>`;
 
+  pages.info = (id) => {
+    const d = mdById(id); if (!d) return notFound();
+    if (!isAdmin()) return loginNeeded();
+    return `<h1>Info matchday</h1><div class="sub">${esc(fmtDate(d.date, true))}. Tanggal diubah lewat menu Tunda / ubah jadwal.</div>
+<div class="card"><label class="f">Jam kick-off<input class="i" id="iTime" value="${esc(d.time_text || '')}" placeholder="contoh 20.00" maxlength="20"></label>
+<label class="f">Nama lapangan<input class="i" id="iVenue" value="${esc(d.venue || '')}" placeholder="contoh Lapangan Mini Soccer ..." maxlength="80"></label>
+<label class="f">Nama wasit<input class="i" id="iRef" value="${esc(d.referee || '')}" placeholder="Nama wasit" maxlength="60"></label>
+<button class="btn primary" data-act="iSave" data-id="${d.id}">Simpan</button></div>
+<div class="sub">Muncul di beranda, halaman matchday, dan gambar rekap, susunan tim, serta poster.</div>`;
+  };
+
   pages.tunda = (id) => {
     const d = mdById(id); if (!d) return notFound();
     if (!isAdmin()) return loginNeeded();
@@ -372,7 +386,7 @@ ${d.postponed_from ? `<button class="btn primary" data-act="exTunda" data-id="${
     }
     const mds = S.matchdays.slice().reverse();
     return `<div class="row"><h1>Admin</h1><span class="pill ${isSuper() ? 'yel' : ''}">${esc(ME.username)} · ${esc(ME.role)}</span></div>
-<div class="card"><h2>Matchday baru</h2><div class="grid2"><label class="f">Tanggal<input class="i" type="date" id="nDate"></label><label class="f">Jam<input class="i" id="nTime" placeholder="20.00" maxlength="20"></label></div><label class="f">Lapangan<input class="i" id="nVenue" maxlength="80"></label><button class="btn primary" data-act="mdNew">Buat matchday</button></div>
+<div class="card"><h2>Matchday baru</h2><div class="grid2"><label class="f">Tanggal<input class="i" type="date" id="nDate"></label><label class="f">Jam<input class="i" id="nTime" placeholder="20.00" maxlength="20"></label></div><label class="f">Lapangan<input class="i" id="nVenue" maxlength="80"></label><label class="f">Wasit<input class="i" id="nRef" maxlength="60"></label><button class="btn primary" data-act="mdNew">Buat matchday</button></div>
 <div class="card"><h2>Semua matchday</h2><div class="list">${mds.map((d) => `<a class="li" href="#/md/${d.id}"><span class="nm">${esc(fmtDate(d.date, true))}</span><span class="pill">${esc(d.status)}</span></a>`).join('')}</div></div>
 ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label class="f">Nama<input class="i" id="pName" maxlength="40"></label><label class="f">Tim tetap<select class="i" id="pTeam"><option value="">Belum</option>${TEAMS.map((t) => `<option>${t}</option>`).join('')}</select></label></div><label class="f">Posisi<select class="i" id="pPos"><option value="pemain">Pemain</option><option value="kiper">Kiper</option></select></label><button class="btn" data-act="pNew">Tambah pemain</button></div>
 <div class="card"><h2>Akun admin</h2><div id="users" class="list"><div class="sub">Memuat…</div></div><div class="grid2"><label class="f">Username<input class="i" id="uUser" autocapitalize="none"></label><label class="f">Password<input class="i" id="uPass" type="password" autocomplete="new-password"></label></div><label class="f">Peran<select class="i" id="uRole"><option value="admin">Admin (input matchday)</option><option value="superadmin">Superadmin (bisa koreksi)</option></select></label><button class="btn" data-act="uNew">Tambah akun</button></div>` : ''}
@@ -403,6 +417,7 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
     if (a === 'md' && c === 'tim') return ['klasemen', pages.tim(b)];
     if (a === 'md' && c === 'live') return ['home', pages.live(b)];
     if (a === 'md' && c === 'tunda') return ['home', pages.tunda(b)];
+    if (a === 'md' && c === 'info') return ['home', pages.info(b)];
     if (a === 'md') return ['klasemen', pages.md(b)];
     if (a === 'm') return ['klasemen', pages.match(b)];
     if (a === 'p') return ['pemain', pages.profil(b)];
@@ -477,11 +492,12 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
     h2hPair: (el) => { UI.h2h = Number(el.dataset.v); UI.h2hMonth = null; render(); },
     h2hSeason: (el) => { UI.h2hSeason = Number(el.dataset.v); UI.h2hMonth = null; render(); },
     h2hMonth: (el) => { UI.h2hMonth = el.dataset.v; render(); },
+    iSave: (el) => act(() => api('PATCH', `/api/matchdays/${el.dataset.id}`, { time_text: val('iTime'), venue: val('iVenue'), referee: val('iRef') }), 'Info matchday tersimpan.').then(() => { location.hash = '#/md/' + el.dataset.id; }),
     tSave: (el) => act(() => api('POST', `/api/matchdays/${el.dataset.id}/postpone`, { reason: val('tReason'), new_date: val('tDate') || null, time_text: val('tTime'), venue: val('tVenue') }), 'Penundaan tersimpan.'),
     login: () => act(async () => { await api('POST', '/api/login', { username: val('lUser'), password: val('lPass') }); }, 'Berhasil masuk.'),
     setup: () => act(async () => { await api('POST', '/api/setup', { token: val('sToken').trim(), username: val('sUser'), password: val('sPass') }); UI.setupNeeded = false; }, 'Superadmin dibuat.'),
     logout: () => act(() => api('POST', '/api/logout'), 'Sudah keluar.'),
-    mdNew: () => act(async () => { const d = await api('POST', '/api/matchdays', { date: val('nDate'), time_text: val('nTime'), venue: val('nVenue') }); location.hash = '#/md/' + d.id; }, 'Matchday dibuat.'),
+    mdNew: () => act(async () => { const d = await api('POST', '/api/matchdays', { date: val('nDate'), time_text: val('nTime'), venue: val('nVenue'), referee: val('nRef') }); location.hash = '#/md/' + d.id; }, 'Matchday dibuat.'),
     pNew: () => act(() => api('POST', '/api/players', { name: val('pName'), home_team: val('pTeam') || null, position: val('pPos') }), 'Pemain ditambahkan.'),
     pSave: (el) => act(() => api('PATCH', `/api/players/${el.dataset.id}`, { name: val('ePName'), status: val('ePStatus'), position: val('ePPos'), home_team: val('ePTeam') || undefined, from: val('ePFrom') || undefined, captain: document.getElementById('ePCap').checked }), 'Pemain tersimpan.').then(() => { location.hash = '#/p/' + el.dataset.id; }),
     uNew: () => act(() => api('POST', '/api/users', { username: val('uUser'), password: val('uPass'), role: val('uRole') }), 'Akun dibuat.'),
@@ -539,7 +555,7 @@ ${isSuper() ? `<div class="card"><h2>Pemain baru</h2><div class="grid2"><label c
       const champ = d.champion || d.standings[0].team;
       let html = `<div class="ex">${exHead(fmtDate(d.date, true))}
 <h1 class="d" style="margin:44px 0 0;font-size:76px;font-weight:800;line-height:1">${kind === 'rekap' ? 'Rekap matchday' : 'Klasemen matchday'}</h1>
-<div style="margin-top:14px;font-size:26px;color:#4A525C">${done.length} match · ${goals} gol · ${assists} assist tercatat${d.status !== 'selesai' ? ' · sementara' : ''}</div>
+<div style="margin-top:14px;font-size:26px;color:#4A525C">${done.length} match · ${goals} gol · ${assists} assist tercatat${d.status !== 'selesai' ? ' · sementara' : ''}</div>${mdInfo(d) ? `<div style="margin-top:6px;font-size:24px;color:#4A525C">${mdInfo(d)}</div>` : ''}
 <div style="margin-top:32px;background:#C8102E;color:#fff;border-radius:28px;padding:28px 36px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:22px;font-weight:700;color:#FFE3E7;letter-spacing:.06em">${d.status === 'selesai' ? 'JUARA MATCHDAY' : 'MEMIMPIN SEMENTARA'}</div><div class="d" style="font-weight:800;font-size:64px;line-height:1.05">${esc(champ)}</div></div><div style="text-align:right"><div class="d" style="font-weight:800;font-size:72px;line-height:1">${d.standings[0].pts}</div><div style="font-size:22px;color:#FFE3E7">poin</div></div></div>
 ${exStandings(d.standings)}`;
       if (kind === 'rekap') {
@@ -553,14 +569,14 @@ ${exStandings(d.standings)}`;
     if (kind === 'tim') {
       const d = x, lu = lineupOf(d);
       const col = (t) => `<div style="background:#F5F6F4;border-radius:24px;padding:24px"><div class="d" style="font-size:36px;font-weight:800;margin-bottom:12px">${esc(t)}</div>${S.players.filter((p) => lu[p.id] === t).sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div style="font-size:24px;padding:6px 0;border-top:1px solid #E6E8EB">${esc(p.name)}${p.captain ? ' <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;background:#F5C400;color:#3D2E00;font-size:16px;font-weight:800;vertical-align:middle">C</span>' : ''}${p.home_team && p.home_team !== t ? ` <span style="font-size:16px;color:#9B0C24;background:#FCE8EB;border-radius:999px;padding:2px 8px">dari ${esc(p.home_team)}</span>` : ''}</div>`).join('')}</div>`;
-      return `<div class="ex">${exHead(fmtDate(d.date, true))}<h1 class="d" style="margin:44px 0 0;font-size:76px;font-weight:800;line-height:1">Susunan tim</h1><div style="margin-top:14px;font-size:26px;color:#4A525C">${esc(d.time_text || '[JAM]')} · ${esc(d.venue || '[NAMA LAPANGAN]')}</div><div style="margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">${TEAMS.map(col).join('')}</div>${exFoot}</div>`;
+      return `<div class="ex">${exHead(fmtDate(d.date, true))}<h1 class="d" style="margin:44px 0 0;font-size:76px;font-weight:800;line-height:1">Susunan tim</h1><div style="margin-top:14px;font-size:26px;color:#4A525C">${mdInfo(d) || 'Jam &amp; lapangan menyusul'}</div><div style="margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">${TEAMS.map(col).join('')}</div>${exFoot}</div>`;
     }
     if (kind === 'tunda') {
       const d = x;
       return `<div class="ex" style="padding:0"><div style="background:#0E1116;color:#fff;padding:64px 72px 56px">${exHead('PENGUMUMAN RESMI').replace('background:#F2F3F1', 'background:#fff;color:#0E1116')}<div style="margin-top:120px;font-size:28px;font-weight:600;color:#FFE3E7">${esc(d.postpone_reason || 'Karena hujan')}</div><h1 class="d" style="margin:12px 0 0;font-size:120px;font-weight:800;line-height:.95">Matchday<br>ditunda</h1></div>
 <div style="padding:56px 72px 64px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px"><div style="background:#F5F6F4;border-radius:28px;padding:32px 36px"><div style="font-size:22px;font-weight:700;color:#5B6470">JADWAL SEMULA</div><div class="d" style="margin-top:14px;font-size:44px;font-weight:800;color:#5B6470;text-decoration:line-through">${esc(fmtDate(d.postponed_from, true))}</div></div>
 <div style="background:#C8102E;color:#fff;border-radius:28px;padding:32px 36px"><div style="font-size:22px;font-weight:700;color:#FFE3E7">JADWAL BARU</div><div class="d" style="margin-top:14px;font-size:44px;font-weight:800">${d.status === 'ditunda' ? 'Menyusul' : esc(fmtDate(d.date, true))}</div></div></div>
-<div style="margin-top:32px;font-size:30px;line-height:1.8">Kick-off <b>${esc(d.time_text || '[JAM]')}</b><br><b>${esc(d.venue || '[NAMA LAPANGAN]')}</b><br>Susunan tim tetap sama seperti yang sudah dibagikan</div>
+<div style="margin-top:32px;font-size:30px;line-height:1.8">Kick-off <b>${esc(d.time_text || 'menyusul')}</b><br><b>${esc(d.venue || 'Lapangan menyusul')}</b>${d.referee ? '<br>Wasit: <b>' + esc(d.referee) + '</b>' : ''}<br>Susunan tim tetap sama seperti yang sudah dibagikan</div>
 <div style="margin-top:36px;padding-top:22px;border-top:2px solid #F0F1F2;display:flex;justify-content:space-between;font-size:22px;color:#5B6470"><span>Diumumkan oleh admin FC Sombong</span><b style="color:#0E1116">${esc(location.host)}</b></div></div></div>`;
     }
     if (kind === 'leader') {

@@ -222,7 +222,7 @@ app.patch('/api/players/:id', need('superadmin'), wrap(async (req, res) => {
 // ---------- matchday ----------
 app.post('/api/matchdays', need('admin'), wrap(async (req, res) => {
   if (!isDate(req.body.date)) throw fail(400, 'Tanggal tidak valid.');
-  const [d] = await store.insert('matchdays', { season: SEASON, date: req.body.date, time_text: clean(req.body.time_text, 20) || null, venue: clean(req.body.venue, 80) || null, status: 'terjadwal' });
+  const [d] = await store.insert('matchdays', { season: SEASON, date: req.body.date, time_text: clean(req.body.time_text, 20) || null, venue: clean(req.body.venue, 80) || null, referee: clean(req.body.referee, 60) || null, status: 'terjadwal' });
   dirty(); res.json(d);
 }));
 app.patch('/api/matchdays/:id', need('admin'), wrap(async (req, res) => {
@@ -232,6 +232,7 @@ app.patch('/api/matchdays/:id', need('admin'), wrap(async (req, res) => {
   if (isDate(req.body.date)) patch.date = req.body.date;
   if ('time_text' in req.body) patch.time_text = clean(req.body.time_text, 20) || null;
   if ('venue' in req.body) patch.venue = clean(req.body.venue, 80) || null;
+  if ('referee' in req.body) patch.referee = clean(req.body.referee, 60) || null;
   await store.update('matchdays', { id: d.id }, patch);
   dirty(); res.json({ ok: true });
 }));
